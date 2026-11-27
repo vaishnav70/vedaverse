@@ -120,6 +120,7 @@ body.touch #joyBase.on{display:block}
   <div id="chapterLine"></div>
   <div id="objectives"></div>
   <div id="sideObjectives"></div>
+  <div id="eventObjectives"></div>
   <div style="margin-top:10px"><div style="font-size:11px;font-weight:900;letter-spacing:.08em">TELEPORT WAYPOINTS — CLICK TO TRAVEL</div><div class="waypoints" id="waypoints" style="margin-top:7px"></div></div>
   <div style="margin-top:10px;background:#12100C;color:#FFEAA7;border-radius:12px;padding:10px;font-size:12px;line-height:1.6">
     <b>⚡ Reactions Lab</b><br>
@@ -149,6 +150,7 @@ body.touch #joyBase.on{display:block}
     <button class="actionBtn gold" onclick="useAbility()">✨ ABILITY [Q]</button>
     <button class="actionBtn light" onclick="interact()">🙏 INTERACT [E]</button>
     <button class="actionBtn dark" onclick="jumpGlide()">🪶 JUMP / GLIDE</button>
+    <button class="actionBtn gold" onclick="horseButton()">🐎 HORSE [V]</button>
     <button class="actionBtn light" onpointerdown="blockStart()" onpointerup="blockEnd()" onpointerleave="blockEnd()">🛡️ BLOCK (hold)</button>
     <button class="actionBtn light" onclick="doDodge()">🌀 DODGE [C]</button>
   </div>
@@ -163,7 +165,7 @@ body.touch #joyBase.on{display:block}
     <button class="actionBtn light" onclick="showHelp()">⌨️ Controls</button>
     <button class="actionBtn light" onclick="resetGame()">↺ Restart</button>
   </div>
-  <div style="background:rgba(0,0,0,.75);color:white;padding:8px 11px;border-radius:999px;font-size:11px;font-weight:700">WASD Move • Drag Mouse to Look • Shift Sprint • Space Jump, Space again in Air = Peacock Glide • 1/2/3 Switch Hero</div>
+  <div style="background:rgba(0,0,0,.75);color:white;padding:8px 11px;border-radius:999px;font-size:11px;font-weight:700">WASD Move • Drag Mouse to Look • Shift Sprint • Space Jump, Space again in Air = Peacock Glide • Walk into any wall to Climb • V = Horse Whistle • 1/2/3 Switch Hero</div>
 </div>
 
 <div id="joyBase"><div id="joyKnob">✥</div></div>
@@ -179,7 +181,7 @@ body.touch #joyBase.on{display:block}
     <div class="grid3" id="introCards"></div>
     <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px" class="grid3">
       <div style="background:#12100C;color:white;border-radius:18px;padding:16px"><b style="font-family:Marcellus,serif;font-size:18px">How to play in 60 seconds</b><p style="color:#DDD;font-size:13px;line-height:1.7">Move with <span class="kbd">W A S D</span> (or the joystick on phone), drag to look around. Press <span class="kbd">1 2 3</span> to switch heroes mid-fight — hit an enemy, switch, hit again to trigger an <b>Elemental Reaction</b>. Follow the glowing shard beacons, open chests, activate waypoints, light each temple's 3 pillars, then face Kaalasura.</p></div>
-      <div style="background:#FFF;border:1px solid #EEE2BE;border-radius:18px;padding:16px"><b>Explore like Genshin</b><ul style="font-size:13px;line-height:1.7;color:#555;padding-left:18px;margin:6px 0"><li>🪶 Glide from the snow peak with the peacock-feather glider</li><li>🧗 Climb temple pillars, fort walls &amp; palace roofs</li><li>🎁 10 hidden chests • 🌀 Teleport waypoints</li><li>🗺️ Press <b>M</b> for the world map — 5 regions, roads, the Sarayu, discovered &amp; undiscovered places</li><li>🧩 3-pillar puzzles reveal every shard</li></ul></div>
+      <div style="background:#FFF;border:1px solid #EEE2BE;border-radius:18px;padding:16px"><b>Explore like Genshin</b><ul style="font-size:13px;line-height:1.7;color:#555;padding-left:18px;margin:6px 0"><li>🪶 Glide from the snow peak with the peacock-feather glider</li><li>🧗 Climb ANY cliff, temple wall &amp; mountain — stamina makes it strategic</li><li>🐎 Whistle [V] for your divine horse and gallop the 5.9 km world</li><li>🌍 Living world events — road ambushes, lost travellers, village attacks, a shrine that appears only at night</li><li>🧩 Real temple puzzles — pillar orders, light mirrors, guardian statues, secret doors</li><li>🎁 12 hidden chests • 🌀 Teleport waypoints</li><li>🗺️ Press <b>M</b> for the world map — 5 regions, roads, the Sarayu, discovered &amp; undiscovered places</li><li>🧩 3-pillar puzzles reveal every shard</li></ul></div>
     </div>
     <button class="enterBtn" onclick="startGame()">▶ &nbsp; START THE QUEST</button>
     <p style="text-align:center;font-size:12px;color:#888">Best on desktop for WASD + mouse • Full touch controls on phone • The 3D world is already moving behind this card</p>
@@ -882,6 +884,10 @@ function buildWorld(){
  shardDefs.forEach((s,idx)=>{
    let grp={shardIdx:idx,active:0,total:3,done:false};
    for(let i=0;i<3;i++){let px=s.x-6+i*6,pz=s.pz,gy=groundHeightAt(px,pz); let p=cyl(px,gy+1.5,pz,.8,3,0x9CA3AF); addSolid(px,pz,0.9,0.9,gy+3); p.userData={isPillar:true,grp:grp,on:false}; pillars.push(p);}
+   // Ayodhya & Snow Peak pillars are ORDER puzzles: light them in the carved sequence or all flames die
+   if(idx===0||idx===3){ grp.ordered=true; grp.clue= idx===0?'☀️ Sun → 🌙 Moon → ⭐ Star':'⭐ Star → 🌙 Moon → ☀️ Sun';
+     let syms= idx===0?['🌙','⭐','☀️']:['☀️','⭐','🌙']; let ords= idx===0?[1,2,0]:[2,0,1];
+     for(let i=0;i<3;i++){ let p=pillars[pillars.length-3+i]; p.userData.ord=ords[i]; let lb=makeLabel(syms[i],'#FFE9A8'); lb.position.set(p.position.x,p.position.y+3.6,p.position.z); scene.add(lb); } }
    let mesh=new THREE.Mesh(new THREE.OctahedronGeometry(1.4),new THREE.MeshBasicMaterial({color:0xFFD60A})); mesh.position.set(s.x,groundHeightAt(s.x,s.z)+2.8,s.z); mesh.visible=false; mesh.userData={name:s.name,idx,baseY:mesh.position.y}; scene.add(mesh); shards.push(mesh);
    let beam=cyl(s.x,groundHeightAt(s.x,s.z)+10,s.z,.25,20,0xFFD60A); beam.material.transparent=true; beam.material.opacity=.32; beam.material.depthWrite=false;
  });
@@ -899,6 +905,8 @@ function buildWorld(){
  scatterNature();
  spawnAllNPCs();
  buildInteractables();
+ buildHorse();
+ buildPuzzles();
 }
 function makeBar(e){
  let cv=document.createElement('canvas'); cv.width=128; cv.height=20;
@@ -931,6 +939,7 @@ function spawnEnemy(x,z,elem,isBoss,cls){
  if(isBoss){cone(-.5,3.8,0,.16,.8,0xFFD60A,g); cone(.5,3.8,0,.16,.8,0xFFD60A,g)}
  scene.add(g);
  let e={obj:g,body,arm,x,z,elem,cls,hp:st.hp,maxHp:st.hp,dmg:st.dmg,sp:st.sp,atkR:st.atkR,det:st.det,isBoss,alive:true,atkCd:0,aura:null,slowUntil:0,flashUntil:0,home:{x:x,z:z},state:'patrol',wp:null,waitT:Math.random()*2,windup:0,staggerUntil:0,phase:1,aoeCd:0,aoeT:0};
+ if(isBoss){ let core=new THREE.Mesh(new THREE.SphereGeometry(0.46,12,10),new THREE.MeshStandardMaterial({color:0xFF5544,emissive:0xFF2200,emissiveIntensity:0.7,roughness:.3})); core.position.set(0,1.7*s,0.68*s); core.castShadow=true; g.add(core); e.core=core; e.barrageCd=0; e.coreExposedUntil=0; }
  // aura icon sprite
  let cv=document.createElement('canvas'); cv.width=96; cv.height=96; let actx=cv.getContext('2d'); actx.font='72px serif'; actx.textAlign='center'; actx.textBaseline='middle';
  let atex=new THREE.CanvasTexture(cv); let asp=new THREE.Sprite(new THREE.SpriteMaterial({map:atex,depthTest:false,transparent:true})); asp.scale.set(1.5,1.5,1); asp.position.y=isBoss?10.6:5.6; asp.visible=false; g.add(asp);
@@ -1006,6 +1015,8 @@ function updateObjectives(){
  let so=$('sideObjectives');
  if(so){ let act=Object.keys(QUESTS).filter(k=>QUESTS[k].status==='active'||QUESTS[k].status==='done');
   so.innerHTML=act.length?'<div style="font-size:11px;font-weight:900;letter-spacing:.08em;margin-top:8px">SIDE QUESTS — TALK TO PEOPLE</div>'+act.map(k=>{ let Q=QUESTS[k]; return `<div class="obj ${Q.status==='done'?'done':''}"><span>${Q.status==='done'?'✅':'🗡️'}</span><span style="flex:1">${Q.title} — ${Q.giver}</span><b>${Q.status==='done'?'Done':questCount(k)+' / '+Q.need}</b></div>` }).join(''):''; }
+ let eo=$('eventObjectives');
+ if(eo){ eo.innerHTML=(typeof activeEvent!=='undefined'&&activeEvent)?'<div style="font-size:11px;font-weight:900;letter-spacing:.08em;margin-top:8px;color:#9A3412">🌍 WORLD EVENT — HAPPENING NOW</div><div class="obj"><span>⚡</span><span style="flex:1"><b>'+activeEvent.title+'</b><br>'+activeEvent.hint+'</span></div>':''; }
 }
 function renderWaypoints(){$('waypoints').innerHTML=ZONES.map(z=>`<button class="wp ${waypointsState[z.id]?'':'lock'}" onclick="teleport('${z.id}')">${waypointsState[z.id]?'🌀':'🔒'} ${z.name}</button>`).join('')}
 
@@ -1068,6 +1079,8 @@ function useAbility(){
 }
 function jumpGlide(){
  if(!started)return;
+ if(riding){ toast('🐎 You are riding — dismount with V or the HORSE button to jump and glide'); return }
+ if(climbing){ vy=5; onGround=false; gliding=true; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=true; sfx('jump'); toast('🪶 You push off the wall — Peacock Glider OPEN!',1600); return }
  if(onGround){vy=12; onGround=false; sfx('jump'); toast("Jump! Press again in the air for the Peacock Glider 🪶",1400)}
  else {gliding=!gliding; if(playerGroup.userData.glider) playerGroup.userData.glider.visible=gliding; if(gliding&&state.stam<8){gliding=false; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=false; toast("Too tired to glide — stamina low!")} else toast(gliding?"🪶 Peacock Feather Glider OPEN — steer with WASD, you drift forward":"Glider closed",1300)}
 }
@@ -1075,7 +1088,13 @@ function jumpGlide(){
    prompt AND the E key / Interact button, so what you see is what E does. ---- */
 let curInteract=null;
 function lightPillar(p){
- p.userData.on=true; p.material=mat(0xFFD60A); p.material.emissive=new THREE.Color(0x92600A); let grp=p.userData.grp; grp.active++; toast(`🧩 Puzzle pillar ${grp.active} / 3 lit in this temple`); burst(p.position,0xFFD60A,10); sfx('pickup');
+ let grp=p.userData.grp;
+ if(grp.ordered&&p.userData.ord!==grp.active){
+   pillars.forEach(q=>{ if(q.userData.grp===grp&&q.userData.on){ q.userData.on=false; q.material=mat(0x9CA3AF); } });
+   grp.active=0; sfx('hurt'); burst(p.position,0x9CA3AF,8);
+   toast('🌀 Wrong order — the flames gutter out and every pillar goes dark! The carved order is: '+grp.clue,3400); updateObjectives(); return;
+ }
+ p.userData.on=true; p.material=mat(0xFFD60A); p.material.emissive=new THREE.Color(0x92600A); grp.active++; toast(grp.ordered?`🧩 ${grp.clue.split(' → ')[grp.active-1]} wakes — pillar ${grp.active} / 3 in the true order!`:`🧩 Puzzle pillar ${grp.active} / 3 lit in this temple`); burst(p.position,0xFFD60A,10); sfx('pickup');
  if(grp.active>=3 && !grp.done){grp.done=true; let s=shards[grp.shardIdx]; s.visible=true; toast(`✨ Puzzle solved! The Divine Shard appears — walk to it to collect it!`,3600); sfx('shard'); advanceChapter()}
  updateObjectives();
 }
@@ -1096,6 +1115,9 @@ function nearestInteract(){
  for(let z of ZONES){ let dist=Math.hypot(z.x+8-px,z.z+8-pz); if(dist<5)cand(dist,waypointsState[z.id]?'Check the Waypoint':'Activate the Waypoint',()=>{ if(!waypointsState[z.id]){waypointsState[z.id]=true; toast(`🌀 Waypoint unlocked: ${z.name} — teleport anytime from the Quest panel`); sfx('teleport'); renderWaypoints()} else toast(`🌀 ${z.name} waypoint — already active`) })}
  NPCS.forEach(n=>{ let dist=Math.hypot(n.g.position.x-px,n.g.position.z-pz); if(dist<3.6)cand(dist,'Talk to '+n.name,()=>openDialogue(n)) });
  INTER.forEach(it=>{ if(it.cond&&!it.cond())return; let dist=Math.hypot(it.x-px,it.z-pz); if(dist<it.r)cand(dist,it.label,it.run) });
+ if(horse&&!riding){ let hd=Math.hypot(horse.g.position.x-px,horse.g.position.z-pz); if(hd<3.8)cand(hd,'Mount Uchchaihshravas, the Divine Horse',()=>toggleMount()) }
+ if(activeEvent&&activeEvent.type==='lost'&&activeEvent.fig){ let ld=Math.hypot(activeEvent.fig.g.position.x-px,activeEvent.fig.g.position.z-pz); if(ld<3.8)cand(ld,(activeEvent.follow?'Keep guiding ':'Guide ')+activeEvent.name+' home',()=>{ if(!activeEvent.follow){ activeEvent.follow=true; sfx('quest'); toast('🧭 '+activeEvent.name+' follows you now — lead them to '+activeEvent.homeName+'. Stay close so they do not fall behind!',3800); } else toast(activeEvent.name+' is following you — head for '+activeEvent.homeName) }) }
+ if(activeEvent&&activeEvent.type==='shrine'){ let shd=Math.hypot(activeEvent.x-px,activeEvent.z-pz); if(shd<4)cand(shd,'Pray at the Moon Shrine',()=>completeShrine()) }
  let sd=Math.hypot(58-px,-55-pz); if(sd<7)cand(sd,'Touch the Final Temple Seal',()=>{ if(state.shards<5) toast(`🔒 Final Temple sealed — need ${5-state.shards} more Divine Shards`); else toast(`🔓 Seal broken! Kaalasura waits in front of the temple!`) });
  return best;
 }
@@ -1117,13 +1139,14 @@ function interact(){
 function teleport(id){
  let z=ZONES.find(x=>x.id===id); if(!z||!playerGroup)return;
  if(!waypointsState[id]){toast(`🔒 Waypoint locked — walk to ${z.name} first to unlock it`); return}
+ if(riding)riding=false;
  discovered.add(id);
  playerGroup.position.set(z.x,groundHeightAt(z.x,z.z+2),z.z+2); vy=0; onGround=true; gliding=false; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=false;
  sfx('teleport'); toast(`🌀 Teleported to ${z.name}`);
 }
 function toggleDay(){if(!scene)return; isDay=!isDay; scene.background=new THREE.Color(isDay?0xA9C6D8:0x0D1522); scene.fog.color=new THREE.Color(isDay?0xC2D2D8:0x1B2735); scene.fog.near=isDay?70:45; scene.fog.far=isDay?210:150; scene.userData.sun.intensity=isDay?1.45:0.3; scene.userData.sun.color.setHex(isDay?0xFFE2B0:0x93C5FD); scene.userData.amb.intensity=isDay?0.85:0.5; LAMPS.forEach(l=>{if(l.material&&l.material.emissiveIntensity!==undefined)l.material.emissiveIntensity=isDay?0.15:1.6}); LAMPS_I.forEach(l=>{if(l.glow)l.glow.material.opacity=l.lit?(isDay?0.12:0.6):0}); if(waterMesh)waterMesh.material.color.setHex(isDay?0x7FA8BC:0x16324A); $('clock').textContent=isDay?"☀️ Day":"🌙 Night"; toast(isDay?"☀️ Dawn over Bharatvarsha — the Sarayu sparkles":"🌙 Night falls — Ayodhya's lamps glow along the ghats")}
 function toggleQuest(){let q=$('questPanel'); q.classList.toggle('on')}
-function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Combat:</b> F attacks — press 3× fast for a <b>3-hit combo</b> (3rd hit knocks back) • <b>Block:</b> hold B / right mouse / BLOCK button — tap it <i>just</i> as a blow lands for a <b>PARRY</b>, then strike for a 2.2× <b>Counterattack</b> • <b>Dodge:</b> C (i-frames) • <b>Lock-on:</b> L • <b>Weapons:</b> R cycles Flame Sword 🗡️ / Trishul Spear 🔱 / Gandiva Bow 🏹 (real arrows!) — or take one from the rack by the gate<br><b>People:</b> Walk up and press E to talk — villagers walk, work, chat, flee Asuras and sleep at night. Gold <b>!</b> = a quest. <b>Bag:</b> Tab • <b>Heal:</b> H (Sanjeevani herbs) • <b>Pause / Save / Load:</b> Esc • <b>World Map:</b> M — the full map of Bharatvarsha: all 5 regions, roads, the Sarayu, and every discovered / undiscovered place with real distances<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
+function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Combat:</b> F attacks — press 3× fast for a <b>3-hit combo</b> (3rd hit knocks back) • <b>Block:</b> hold B / right mouse / BLOCK button — tap it <i>just</i> as a blow lands for a <b>PARRY</b>, then strike for a 2.2× <b>Counterattack</b> • <b>Dodge:</b> C (i-frames) • <b>Lock-on:</b> L • <b>Weapons:</b> R cycles Flame Sword 🗡️ / Trishul Spear 🔱 / Gandiva Bow 🏹 (real arrows!) — or take one from the rack by the gate<br><b>People:</b> Walk up and press E to talk — villagers walk, work, chat, flee Asuras and sleep at night. Gold <b>!</b> = a quest. <b>Bag:</b> Tab • <b>Heal:</b> H (Sanjeevani herbs) • <b>Pause / Save / Load:</b> Esc • <b>World Map:</b> M — the full map of Bharatvarsha: all 5 regions, roads, the Sarayu, and every discovered / undiscovered place with real distances<br><b>Climb &amp; Glide:</b> Walk into ANY cliff, temple wall or mountain to climb it — climbing and gliding drain the stamina bar, standing on the ground refills it. Push off a wall with Space to open the peacock glider<br><b>Horse:</b> V whistles for Uchchaihshravas, the divine horse — he gallops to you from anywhere. E to mount, WASD to ride, Shift to gallop (his own stamina), V again to dismount<br><b>World Events:</b> The world lives — a merchant ambushed on the road, a lost traveller to guide home, Asuras attacking the Ancient Villages, and a Moon Shrine that appears only at night. Watch the Quest panel and the blue minimap marker; every event pays a real reward<br><b>Temple Puzzles:</b> Ayodhya &amp; Snow pillars wake only in the carved order (☀️→🌙→⭐ / ⭐→🌙→☀️ — clue stones stand nearby) • Rotate the Jungle Temple's 3 mirrors to guide the sun-beam into its eye • Push the Desert Fort's 3 guardian statues onto their golden pads. Solved puzzles grind open secret doors with treasure behind them<br><b>Kaalasura:</b> Three phases — Phase II summons minions and sets the arena ablaze, Phase III rains fireballs. His attacks are telegraphed (watch the raised arm and the red ring); after each earth-slam his glowing CORE is exposed for 4 seconds — strike it for 1.8× damage<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
 function victory(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<div style="font-size:52px">🏆</div><h2 style="font-family:Marcellus,serif;font-size:36px;margin:6px 0">Kaalasura Defeated!</h2><p style="line-height:1.6;color:#444">The 5 Divine Shards shine again over Ayodhya. Bharatvarsha is safe — thanks to Aarav, Meera & Vayu.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0"><div style="background:#FFF7ED;border-radius:14px;padding:12px"><b>${state.score}</b><br><small>Score</small></div><div style="background:#ECFDF5;border-radius:14px;padding:12px"><b>${state.chests}/${chests.length}</b><br><small>Chests</small></div><div style="background:#EFF6FF;border-radius:14px;padding:12px"><b>${state.reactions}</b><br><small>Reactions</small></div></div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="width:100%">Keep Exploring the World</button><button onclick="resetGame()" class="actionBtn light" style="width:100%;margin-top:8px">Play Again</button>`; reactionFX("VICTORY","Kaalasura Defeated")}
 function resetGame(){location.reload()}
 function showBootError(){
@@ -1456,7 +1479,7 @@ function acharyaNode(){
  let c=state.chapter;
  if(c===0) return {text:'You feel it too, warrior. Seven days ago the Great Bell of this temple fell silent mid-ring — and that same hour, the light of the Shard of Dharma dimmed. The Asuras grow bold. Will you help an old priest set it right?',choices:[{t:'I will. What must I do?',fx:'chapter:accept'},{t:'What are the Divine Shards?',goto:'ch_lore'},{t:'Another time, Acharya',end:1}]};
  if(c===1) return {text:'Ring the Great Bell — it hangs in the portico, east side. Its voice has always kept the darkness polite. Go, and press E beneath it.',choices:[{t:'About truth and tales…',goto:'ch_lore'},{t:'I go now',end:1}]};
- if(c===2) return {text:'The bell sings again! Now wake the three pillars south of the palace — the Shard answers only to awakened stone.',choices:[{t:'About truth and tales…',goto:'ch_lore'},{t:'I go now',end:1}]};
+ if(c===2) return {text:'The bell sings again! Now wake the three pillars south of the palace — but wake them in the old order, warrior: first the Sun, then the Moon, last the Star. The pillars wear their signs above them, and a clue stone stands nearby. Wrong order, and every flame dies.',choices:[{t:'About truth and tales…',goto:'ch_lore'},{t:'I go now',end:1}]};
  if(c===3) return {text:'The Shard of Dharma shines above the plaza, waiting for a worthy hand. Take it, warrior.',choices:[{t:'I go now',end:1}]};
  if(c===4) return {text:'You carry the Shard\'s light in your eyes, warrior. Speak, and let this chapter close in blessing.',choices:[{t:'🙏 The Shard is restored, Acharya',fx:'chapter:conclude'},{t:'Farewell',end:1}]};
  return {text:'Four Shards still sleep in jungle, desert, snow and shadow. Ayodhya breathes easier because of you.',choices:[{t:'About truth and tales…',goto:'ch_lore'},{t:'Farewell',end:1}]};
@@ -1474,7 +1497,7 @@ function advanceChapter(){
  if(state.chapter<0)return;
  let moved=true,guard=0;
  while(moved&&guard++<5){ moved=false;
-  if(state.chapter===1&&bellRung){ state.chapter=2; moved=true; sfx('quest'); toast('📖 Chapter I: The bell sings again! Now light the 3 pillars south of the palace',4000); }
+  if(state.chapter===1&&bellRung){ state.chapter=2; moved=true; sfx('quest'); toast('📖 Chapter I: The bell sings again! Now light the 3 pillars south of the palace — in the old order: ☀️ Sun → 🌙 Moon → ⭐ Star',4600); }
   else if(state.chapter===2&&pillars.length>2&&pillars[0].userData.grp.done){ state.chapter=3; moved=true; toast('📖 Chapter I: The Shard of Dharma has appeared — claim it!',3400); }
   else if(state.chapter===3&&shard0Got){ state.chapter=4; moved=true; sfx('quest'); toast('📖 Chapter I: Return to Acharya Dev at the temple steps',3600); }
  }
@@ -1490,7 +1513,7 @@ function concludeChapter(){
 }
 /* ---- functional interactables: bell, books, inscriptions, rack, plants, pots, sacks ---- */
 const INTER=[],BELLS=[];
-function addInteract(x,z,r,label,cond,run){ INTER.push({x:x,z:z,r:r,label:label,cond:cond,run:run}) }
+function addInteract(x,z,r,label,cond,run){ let e={x:x,z:z,r:r,label:label,cond:cond,run:run}; INTER.push(e); return e }
 function updateBells(dt){ BELLS.forEach(b=>{ if(b.swing>0.01){ b.g.rotation.x=Math.sin(state.time*9)*0.55*b.swing; b.swing*=Math.pow(0.45,dt); } else b.g.rotation.x*=0.8 }) }
 function showLore(title,body,tag){
  $('overlay').style.display='flex';
@@ -1526,6 +1549,9 @@ function buildInteractables(){
  herbPlant(-12,6,'herb'); herbPlant(-58,40,'herb');
  clayPot(13.5,25); clayPot(-13.5,16); clayPot(18,31);
  spiceSack(-16,34); spiceSack(-38,26); spiceSack(36,60);
+ // Puzzle clue stones — the pillar orders, carved where a careful explorer will find them
+ inscription(9,-3,'The Order of Waking','"First the Sun wakes the stone, then the Moon watches over it, last the Star guides it home." — the waking order of the Ayodhya pillars, carved by the temple masons. Light them in this order, or every flame goes out and you must begin again.','🧩 Puzzle clue — Ayodhya pillars');
+ inscription(-44,-42,'The Order of the Descent','"As the light comes down the mountain: first the Star, then the Moon, and last of all the Sun." — the waking order of the Snow Peak pillars, scratched by a pilgrim who solved it and wanted no one else to freeze trying.','🧩 Puzzle clue — Snow Peak pillars');
 }
 function bookStand(x,z,title,body){
  let g=new THREE.Group(); g.position.set(x,groundHeightAt(x,z),z); scene.add(g);
@@ -1633,6 +1659,8 @@ function applyHit(e,dmg,kb){
  }
  // Counterattack window after a successful parry
  if(now<state.counterUntil){ dmg=Math.round(dmg*2.2); state.counterUntil=0; reactionFX('COUNTERATTACK','Parry punish • 2.2× damage'); }
+ // Kaalasura's WEAK POINT: after each earth-slam his core hangs exposed — core strikes bite deep
+ if(e.isBoss&&now<(e.coreExposedUntil||0)){ dmg=Math.round(dmg*1.8); reactionFX('💠 WEAK POINT!','Core strike • 1.8× damage'); burst(e.obj.position,0xFF7744,12); sfx('reaction'); }
  // Elemental reaction / aura — hero element is applied by the hit itself
  let h=HEROES[state.active],reacted=false;
  if(e.aura&&e.aura.elem!==h.elem&&now<e.aura.until){
@@ -1712,9 +1740,9 @@ function alertNearby(e){ enemies.forEach(o=>{ if(o!==e&&o.alive&&o.state==='patr
 function bossPhaseCheck(e){
  if(e.hp<=0)return;
  let f=e.hp/e.maxHp;
- if(f<0.66&&e.phase===1){ e.phase=2; e.sp=6.1; reactionFX('KAALASURA — PHASE II','He calls his minions from the dark!'); sfx('reaction');
+ if(f<0.66&&e.phase===1){ e.phase=2; e.sp=6.1; reactionFX('KAALASURA — PHASE II','He calls his minions — and the arena itself catches fire!'); sfx('reaction'); igniteArena();
   for(let i=0;i<2;i++){ let m=spawnEnemy(e.obj.position.x+(i?5:-5),e.obj.position.z+4,'Vidyut',false,'skirm'); m.state='chase'; } }
- else if(f<0.33&&e.phase===2){ e.phase=3; e.sp=6.9; e.dmg=18; reactionFX('KAALASURA — FINAL PHASE','His fury shakes the Final Temple!'); sfx('reaction'); if(!REDUCED)shakeT=Math.max(shakeT,0.4); }
+ else if(f<0.33&&e.phase===2){ e.phase=3; e.sp=6.9; e.dmg=18; e.barrageCd=0; reactionFX('KAALASURA — FINAL PHASE','Fire rains from his hands — and after each slam, his CORE hangs exposed!'); sfx('reaction'); if(!REDUCED)shakeT=Math.max(shakeT,0.4); }
 }
 function trackKillQuests(e){
  let zx=e.obj.position.x,zz=e.obj.position.z,best=null,bd=1e9;
@@ -1735,11 +1763,14 @@ function updateEnemies(dt,p){
   let d=Math.hypot(ep.x-p.x,ep.z-p.z);
   let homeD=Math.hypot(ep.x-e.home.x,ep.z-e.home.z);
   let slowF=(e.slowUntil&&now<e.slowUntil)?0.35:1;
+  // Phase III fire barrage — telegraphed volleys of fire from his hands
+  if(e.isBoss&&e.phase>=3&&now>(e.barrageCd||0)&&d>7&&d<30){ e.barrageCd=now+5200; spawnFireball(e,-0.16); spawnFireball(e,0); spawnFireball(e,0.16); toast('🔥 Kaalasura rains fire — keep moving, dodge [C]!',2000); }
+  if(e.isBoss&&e.core)e.core.material.emissiveIntensity=now<(e.coreExposedUntil||0)?3:0.7;
   // Kaalasura AoE slam (phase II+) — telegraphed ring, dodge or suffer
   if(e.isBoss&&e.phase>=2){
    if(e.aoeT>0){ e.aoeT-=dt; let ring=scene.userData.aoeRing;
     if(ring){ ring.visible=true; ring.position.set(ep.x,ep.y+0.25,ep.z); let k=1-Math.max(0,e.aoeT)/0.9; ring.scale.set(1+k*5,1,1+k*5); }
-    if(e.aoeT<=0){ if(ring)ring.visible=false; burst(ep,0xFF4444,22); if(!REDUCED)shakeT=Math.max(shakeT,0.3); sfx('hit'); if(d<5.8)hurtPlayer(16,e); }
+    if(e.aoeT<=0){ if(ring)ring.visible=false; burst(ep,0xFF4444,22); if(!REDUCED)shakeT=Math.max(shakeT,0.3); sfx('hit'); if(d<5.8)hurtPlayer(16,e); e.coreExposedUntil=now+4200; toast('💠 The slam leaves his CORE EXPOSED — strike the glowing heart for 1.8× damage!',2400); }
    } else if(d<7&&now>e.aoeCd){ e.aoeCd=now+7000; e.aoeT=0.9;
     if(!scene.userData.aoeRing){ let ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.09,8,40),new THREE.MeshBasicMaterial({color:0xFF5544,transparent:true,opacity:.85})); ring.rotation.x=Math.PI/2; scene.add(ring); scene.userData.aoeRing=ring; }
     toast('💥 Kaalasura slams the earth — DODGE [C] or BLOCK!',2200);
@@ -1796,10 +1827,304 @@ function updateCombatFx(dt){
    if(Math.hypot(e.obj.position.x-a.obj.position.x,e.obj.position.z-a.obj.position.z)<1.7&&Math.abs(e.obj.position.y+2-a.obj.position.y)<3){ hit=true; if(applyHit(e,a.dmg,0.4))sfx('hit'); } });
   if(hit||a.life<=0||a.obj.position.y<groundHeightAt(a.obj.position.x,a.obj.position.z)){ scene.remove(a.obj); arrows.splice(i,1); }
  }
+ // Kaalasura's fireballs (Phase III) — dodge, block, or burn
+ for(let i=FBALLS.length-1;i>=0;i--){ let f=FBALLS[i]; f.life-=dt; f.obj.position.addScaledVector(f.vel,dt);
+  let dP=Math.hypot(f.obj.position.x-playerGroup.position.x,f.obj.position.z-playerGroup.position.z);
+  if(dP<1.7&&Math.abs(f.obj.position.y-(playerGroup.position.y+1.4))<2.6){ hurtPlayer(11,boss); burst(f.obj.position,0xFF6B33,10); scene.remove(f.obj); FBALLS.splice(i,1); continue }
+  if(f.life<=0||f.obj.position.y<groundHeightAt(f.obj.position.x,f.obj.position.z)+0.2){ burst(f.obj.position,0xFF6B33,6); scene.remove(f.obj); FBALLS.splice(i,1); } }
+ if(scene&&scene.userData.arenaFlames)scene.userData.arenaFlames.forEach((fl,i)=>{ fl.scale.y=1+Math.sin(state.time*11+i*2.1)*0.28; fl.scale.x=fl.scale.z=1+Math.sin(state.time*9+i)*0.12; });
  if(lockTarget&&(!lockTarget.alive||!playerGroup||Math.hypot(lockTarget.obj.position.x-playerGroup.position.x,lockTarget.obj.position.z-playerGroup.position.z)>36))lockTarget=null;
  if(scene&&!scene.userData.lockRing){ let r=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.07,8,24),new THREE.MeshBasicMaterial({color:0xFFD60A})); r.rotation.x=Math.PI/2; r.visible=false; scene.add(r); scene.userData.lockRing=r; }
  if(scene&&scene.userData.lockRing){ let ring=scene.userData.lockRing;
   if(lockTarget){ ring.visible=true; ring.position.set(lockTarget.obj.position.x,lockTarget.obj.position.y+0.3,lockTarget.obj.position.z); ring.rotation.z+=dt*2; } else ring.visible=false; }
+}
+
+/* ============ TOP-5 COMPETITION FEATURES ============
+   1) Climb ANY surface + peacock glide on one strategic stamina bar
+      (climb logic lives in tryMove / jumpGlide; stamina in the HUD).
+   2) A LIVING WORLD: random events — road ambush, lost traveller,
+      village attack, and a Moon Shrine that only appears at night —
+      with real NPCs reacting and real rewards.
+   3) A divine MOUNT: Uchchaihshravas, called by whistle, ridden at a
+      gallop across the whole 5.9 km world, with his own stamina.
+   4) REAL TEMPLE PUZZLES: pillar orders (Ayodhya & Snow), the Jungle
+      Mirror of Light, the Desert guardian statues — solved puzzles
+      grind open secret doors hiding treasure.
+   5) KAALASURA, a true boss: telegraphed attacks, 3 phases, an arena
+      that catches fire, minion summons, a fire barrage, and an exposed
+      glowing CORE weak point after every earth-slam. */
+
+/* ---- 3) THE DIVINE HORSE ---- */
+let horse=null,riding=false,horseStam=100,horseState='idle',whistleCd=0,horseMoveT=0;
+function buildHorse(){
+ let g=new THREE.Group(), coat=0xF3E9D2;
+ let body=new THREE.Mesh(new THREE.BoxGeometry(2.35,1.0,0.92),tMat(TEX.cloth,coat)); body.position.y=1.62; body.castShadow=true; g.add(body);
+ let chest=new THREE.Mesh(new THREE.SphereGeometry(0.52,10,8),tMat(TEX.cloth,coat)); chest.position.set(1.05,1.66,0); g.add(chest);
+ let neck=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.0,0.46),tMat(TEX.cloth,0xEADFC6)); neck.position.set(1.32,2.14,0); neck.rotation.z=-0.62; neck.castShadow=true; g.add(neck);
+ let head=new THREE.Mesh(new THREE.BoxGeometry(0.88,0.4,0.4),tMat(TEX.cloth,0xF7EFDC)); head.position.set(1.86,2.56,0); head.castShadow=true; g.add(head);
+ [-0.16,0.16].forEach(ez=>{ let ear=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.3,5),tMat(TEX.cloth,coat)); ear.position.set(1.55,2.86,ez); g.add(ear); });
+ let mane=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.05,0.12),new THREE.MeshStandardMaterial({color:0xC9A227,roughness:.55,metalness:.45})); mane.position.set(1.1,2.22,0); mane.rotation.z=-0.62; g.add(mane);
+ let gem=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,8),new THREE.MeshStandardMaterial({color:0x38BDF8,emissive:0x0284C7,emissiveIntensity:.9})); gem.position.set(2.02,2.68,0); g.add(gem);
+ let legs=[];
+ [[0.85,0.3],[0.85,-0.3],[-0.85,0.3],[-0.85,-0.3]].forEach(c=>{ let lg=new THREE.Group(); lg.position.set(c[0],1.35,c[1]); let lm=new THREE.Mesh(new THREE.BoxGeometry(0.24,1.35,0.24),tMat(TEX.cloth,0xE7DCC2)); lm.position.y=-0.67; lm.castShadow=true; lg.add(lm); let hoof=new THREE.Mesh(new THREE.BoxGeometry(0.27,0.14,0.27),mat(0x4A3B28)); hoof.position.y=-1.32; lg.add(hoof); g.add(lg); legs.push(lg); });
+ let tail=new THREE.Mesh(new THREE.BoxGeometry(0.16,1.1,0.16),new THREE.MeshStandardMaterial({color:0xC9A227,roughness:.7})); tail.position.set(-1.3,1.85,0); tail.rotation.z=0.5; g.add(tail);
+ let saddle=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.16,1.05),new THREE.MeshStandardMaterial({color:0x9F1239,roughness:.8})); saddle.position.set(-0.05,2.2,0); saddle.castShadow=true; g.add(saddle);
+ let trim=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.07,1.1),new THREE.MeshStandardMaterial({color:0xFFD60A,metalness:.7,roughness:.3})); trim.position.set(-0.05,2.1,0); g.add(trim);
+ if(TEX.glow){ let glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xFFE9A8,transparent:true,opacity:.3,depthWrite:false})); glow.scale.set(4.6,4.6,1); glow.position.y=1.9; g.add(glow); }
+ g.position.set(7,groundHeightAt(7,34),34); g.rotation.y=-0.7; scene.add(g);
+ horse={g:g,legs:legs,tail:tail};
+}
+function moveHorse(dx,dz){
+ if(!horse)return; let hp=horse.g.position;
+ let nx=clamp(hp.x+dx,-106,106), nz=clamp(hp.z+dz,-106,106);
+ if(groundHeightAt(nx,nz)<=hp.y+1.5){ hp.x=nx; hp.z=nz }
+ else if(groundHeightAt(nx,hp.z)<=hp.y+1.5) hp.x=nx;
+ else if(groundHeightAt(hp.x,nz)<=hp.y+1.5) hp.z=nz;
+ hp.y=groundHeightAt(hp.x,hp.z);
+}
+function callHorse(){
+ if(!horse||riding)return;
+ let now=performance.now(); if(now<whistleCd)return; whistleCd=now+1200;
+ horseState='come';
+ tone(1250,0.16,'sine',0.09,1750); tone(1750,0.24,'sine',0.09,1250,0.14);
+ toast('🐎 You whistle across the valley — Uchchaihshravas gallops to you!');
+}
+function toggleMount(){
+ if(!horse||!playerGroup)return;
+ if(riding){ riding=false; let hp=horse.g.position; playerGroup.position.set(hp.x+1.8,groundHeightAt(hp.x+1.8,hp.z),hp.z); vy=0; onGround=true; sfx('pickup'); toast('🐎 You dismount. He waits here — whistle [V] and he will come from anywhere in the world'); return }
+ let d=Math.hypot(horse.g.position.x-playerGroup.position.x,horse.g.position.z-playerGroup.position.z);
+ if(d<3.8){ riding=true; horseState='idle'; sfx('pickup'); toast('🐎 Mounted! WASD to ride • Shift to GALLOP (watch his stamina) • V to dismount',3400); }
+}
+function horseButton(){ if(riding)toggleMount(); else if(horse&&playerGroup&&Math.hypot(horse.g.position.x-playerGroup.position.x,horse.g.position.z-playerGroup.position.z)<3.8)toggleMount(); else callHorse(); }
+function horseLegSwing(amt){ if(!horse)return; horse.legs.forEach((l,i)=>{ l.rotation.x=amt*((i===0||i===3)?1:-1) }) }
+function updateHorse(dt){
+ if(!horse)return; let hg=horse.g,hp=hg.position;
+ if(riding){ horseLegSwing(Math.sin(horseMoveT*7)*0.55); horse.tail.rotation.x=Math.sin(state.time*3)*0.2; return }
+ if(horseState==='come'&&playerGroup){
+  let dx=playerGroup.position.x-hp.x,dz=playerGroup.position.z-hp.z,d=Math.hypot(dx,dz);
+  if(d<3.4){ horseState='idle'; horseLegSwing(0); toast('🐎 Your divine horse is here — press E to mount'); }
+  else { moveHorse(dx/d*13.5*dt,dz/d*13.5*dt); hg.rotation.y=Math.atan2(dx,dz); horseLegSwing(Math.sin(state.time*13)*0.55); }
+  return;
+ }
+ horse.legs.forEach(l=>{ l.rotation.x*=0.85 });
+ horse.tail.rotation.x=Math.sin(state.time*2.2)*0.25;
+ horseStam=Math.min(100,horseStam+16*dt);
+}
+
+/* ---- 2) LIVING WORLD EVENTS ---- */
+let activeEvent=null,eventClock=50;
+function stepFigure(f,tx,tz,sp,dt){
+ let o=f.g.position,dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz); if(d<0.4)return false;
+ let s=Math.min(d,sp*dt),nx=o.x+dx/d*s,nz=o.z+dz/d*s;
+ if(groundHeightAt(nx,nz)<=o.y+1.05){ o.x=nx; o.z=nz }
+ o.y=groundHeightAt(o.x,o.z); f.g.rotation.y=Math.atan2(dx,dz);
+ let sw=Math.sin(state.time*8)*0.5; f.legL.rotation.x=sw; f.legR.rotation.x=-sw; f.armL.rotation.x=-sw*0.7; f.armR.rotation.x=sw*0.7;
+ return true;
+}
+function npcReact(x,z,lines){
+ NPCS.forEach(n=>{ if(Math.hypot(n.g.position.x-x,n.g.position.z-z)<26) setBubble(n,pick(lines),2600) });
+}
+function spawnWorldEvent(){
+ let types=['ambush','lost','village'];
+ if(!isDay){ types.push('shrine','shrine') }
+ let type=pick(types);
+ if(type==='ambush'){
+  let s=pick([[-30,40],[30,40],[0,64]]);
+  let fig=buildFigure({cloth:0x0E766E,sash:0xFACC15,skin:0xA06A3C,hair:'turban',turban:0xB45309});
+  fig.g.position.set(s[0]+2.5,groundHeightAt(s[0]+2.5,s[1]+1),s[1]+1); fig.g.rotation.y=2.4; scene.add(fig.g);
+  let cart=new THREE.Group(); cart.position.set(s[0]+3.6,groundHeightAt(s[0]+3.6,s[1]+2.4),s[1]+2.4); cart.rotation.y=0.7; scene.add(cart);
+  let bed=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.5,1.4),tMat(TEX.wood)); bed.position.y=0.75; bed.castShadow=true; cart.add(bed);
+  [-0.9,0.9].forEach(cx=>{ let wh=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.09,8,14),tMat(TEX.wood,0x5B3A1E)); wh.position.set(cx,0.5,0.75); cart.add(wh); });
+  for(let i=0;i<3;i++){ let sack=new THREE.Mesh(new THREE.SphereGeometry(0.34,7,6),tMat(TEX.cloth,[0xD97706,0x84CC16,0xDC2626][i])); sack.scale.y=0.8; sack.position.set(-0.7+i*0.7,1.2,0); cart.add(sack); }
+  let e1=spawnEnemy(s[0]-2,s[1]-1,'Vidyut',false,'skirm'); let e2=spawnEnemy(s[0]+1,s[1]+3.5,'Agni',false,'guard');
+  activeEvent={type:type,title:'Ambush on the Road!',hint:'Bandit Asuras are robbing a merchant and his cart — drive them off to save him',x:s[0],z:s[1],enemies:[e1,e2],fig:fig,extra:cart,t:280,reward:{coins:70,xp:30}};
+  npcReact(s[0],s[1],['Bandits on the road! Someone help!','An ambush! Stay near the lamps!']);
+ } else if(type==='lost'){
+  let s=pick([[-24,66],[26,70],[-44,18],[40,-6]]);
+  let toVillage=s[1]>55;
+  let nm=pick(['little Tara','old Kishan','Bansi the goatherd','Asha the potter']);
+  let fig=buildFigure({cloth:pick([0x65A30D,0xDB2777,0x2563EB]),sash:0xFDE68A,skin:0xC08B64,hair:pick(['long','bun'])});
+  fig.g.position.set(s[0],groundHeightAt(s[0],s[1]),s[1]); scene.add(fig.g);
+  activeEvent={type:type,title:'A Lost Traveller',hint:nm+' is lost and frightened — talk to them (E), then guide them to '+(toVillage?'the Ancient Villages':'the Ayodhya torana gate'),x:s[0],z:s[1],enemies:[],fig:fig,follow:false,name:nm,home:toVillage?[0,84]:[0,24],homeName:toVillage?'the Ancient Villages':'the Ayodhya torana gate',t:300,reward:{coins:50,herbs:1}};
+ } else if(type==='village'){
+  let es=[spawnEnemy(6,78,'Agni',false,'skirm'),spawnEnemy(-6,80,'Vidyut',false,'guard'),spawnEnemy(0,73,'Prithvi',false,'skirm')];
+  es.forEach(e=>{ e.state='chase' });
+  activeEvent={type:type,title:'The Villages Are Attacked!',hint:'Three Asuras have fallen on the Ancient Villages — the villagers are fleeing! Drive every attacker off',x:0,z:80,enemies:es,fig:null,t:300,reward:{coins:90,xp:40}};
+  npcReact(0,84,['😱 Asuras in the village!','Help! They are in the fields!','Run to the well!']);
+ } else {
+  let mx=-55,mz=42;
+  let g=new THREE.Group(); g.position.set(mx,groundHeightAt(mx,mz),mz); scene.add(g);
+  let base=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.7,2.4),tMat(TEX.stone,0xD8CCAA)); base.position.y=0.35; base.castShadow=true; g.add(base);
+  [-0.9,0.9].forEach(px=>{ let pil=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,2.1,8),tMat(TEX.marble)); pil.position.set(px,1.75,0); g.add(pil); });
+  let cry=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),new THREE.MeshStandardMaterial({color:0xBAE6FD,emissive:0x38BDF8,emissiveIntensity:1.6})); cry.position.y=3.1; g.add(cry);
+  if(TEX.glow){ let glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0x7DD3FC,transparent:true,opacity:.65,depthWrite:false})); glow.scale.set(5,5,1); glow.position.y=3; g.add(glow); }
+  activeEvent={type:type,title:'The Moon Shrine Has Appeared',hint:'A shrine of moonlight stands by the jungle pond — only while night lasts. Pray at it (E) for its blessing',x:mx,z:mz,enemies:[],fig:null,mesh:g,t:280,reward:{xp:50,herbs:1}};
+ }
+ toast('🌍 WORLD EVENT: '+activeEvent.title+' — check the Quest panel & the blue minimap marker!',4600);
+ sfx('quest'); reactionFX('🌍 WORLD EVENT',activeEvent.title);
+ updateObjectives();
+}
+function cleanupEvent(ev){
+ if(ev.fig)scene.remove(ev.fig.g);
+ if(ev.extra)scene.remove(ev.extra);
+ if(ev.mesh)scene.remove(ev.mesh);
+ (ev.enemies||[]).forEach(e=>{ if(e.alive){ e.alive=false; scene.remove(e.obj) } });
+}
+function completeEvent(ev){
+ applyReward(ev.reward);
+ reactionFX('EVENT COMPLETE',ev.title);
+ if(ev.type==='ambush')toast('🧺 The merchant bows low: "You saved my cart, my goods, my life!" +70 🪙 • +30 XP',3800);
+ else if(ev.type==='lost')toast('🧭 '+ev.name+' is home safe, laughing with relief! +50 🪙 • +1 🌿 herb',3800);
+ else if(ev.type==='village')toast('🏘️ The villages are safe — Bhanu\'s people cheer your name! +90 🪙 • +40 XP',3800);
+ else toast('🌙 The Moon Shrine\'s blessing settles over you. +50 XP • +1 🌿 herb',3800);
+ sfx('level');
+ cleanupEvent(ev);
+ activeEvent=null; eventClock=90+Math.random()*60;
+ updateObjectives();
+}
+function completeShrine(){
+ if(!activeEvent||activeEvent.type!=='shrine')return;
+ burst(new THREE.Vector3(activeEvent.x,groundHeightAt(activeEvent.x,activeEvent.z)+2.6,activeEvent.z),0x7DD3FC,22);
+ sfx('bell');
+ completeEvent(activeEvent);
+}
+function updateEvents(dt){
+ if(!started)return;
+ if(!activeEvent){ eventClock-=dt; if(eventClock<=0)spawnWorldEvent(); return }
+ let ev=activeEvent; ev.t-=dt;
+ if(ev.t<=0){ toast('🌫️ The moment has passed — the world moves on…'); cleanupEvent(ev); activeEvent=null; eventClock=75+Math.random()*45; updateObjectives(); return }
+ if((ev.type==='ambush'||ev.type==='village')&&ev.enemies.every(e=>!e.alive))completeEvent(ev);
+ else if(ev.type==='lost'&&ev.follow&&ev.fig){
+  let fp=ev.fig.g.position;
+  if(Math.hypot(fp.x-playerGroup.position.x,fp.z-playerGroup.position.z)>3.4)stepFigure(ev.fig,playerGroup.position.x,playerGroup.position.z,4.8,dt);
+  if(Math.hypot(fp.x-ev.home[0],fp.z-ev.home[1])<6)completeEvent(ev);
+ }
+ else if(ev.type==='ambush'&&ev.fig){ ev.fig.armR.rotation.x=-2.4+Math.sin(state.time*6)*0.3; ev.fig.armL.rotation.x=-2.4-Math.sin(state.time*6)*0.3 }
+}
+
+/* ---- 4) REAL TEMPLE PUZZLES: mirrors, statues & secret doors ---- */
+let MIRRORS=null,STATUES=[],SECRETS=[],FBALLS=[];
+function puzzleChest(x,z){
+ let gy=groundHeightAt(x,z); let grp=new THREE.Group(); grp.position.set(x,gy,z); scene.add(grp);
+ let base=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,1.2),tMat(TEX.wood,0xA9743F)); base.position.y=0.55; base.castShadow=true; base.receiveShadow=true; grp.add(base);
+ let trim=new THREE.Mesh(new THREE.BoxGeometry(1.86,0.14,1.26),new THREE.MeshStandardMaterial({color:0x8A6D1F,roughness:.4,metalness:.6})); trim.position.y=1.08; grp.add(trim);
+ let lidP=new THREE.Group(); lidP.position.set(0,1.12,-0.62); grp.add(lidP);
+ let lid=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.26,1.32),tMat(TEX.wood,0xC9A227)); lid.position.set(0,0.1,0.66); lid.castShadow=true; lidP.add(lid);
+ base.userData={isChest:true,opened:false,x:x,z:z,pos:grp.position,lidPivot:lidP,lidTarget:0}; chests.push(base);
+ return base;
+}
+function makeSecretSlab(x,y,z,w,h,d,mode){
+ let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),tMat(TEX.rock,0xA79C8E)); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; scene.add(m);
+ let s={mesh:m,mode:mode,base:new THREE.Vector3(x,y,z),t:0,open:false}; SECRETS.push(s); return s;
+}
+function openSecret(s,label){
+ if(s.open)return; s.open=true; sfx('gate');
+ toast('🗝️ Stone grinds on stone — a SECRET DOOR opens! '+(label||'Treasure waits beyond it.'),3400);
+}
+function updateSecrets(dt){
+ SECRETS.forEach(s=>{ let tgt=s.open?1:0;
+  if(s.t!==tgt){ s.t=clamp(s.t+(tgt>s.t?dt:-dt)*0.5,0,1); let e=s.t*s.t*(3-2*s.t);
+   if(s.mode==='down')s.mesh.position.y=s.base.y-3.6*e; else s.mesh.position.x=s.base.x+3.8*e; } });
+}
+function updateMirrorBeam(){
+ if(!MIRRORS)return;
+ let aligned=MIRRORS.list.map(m=>m.step===m.correct);
+ MIRRORS.segs.forEach((sg,i)=>{ sg.visible= i===0||aligned.slice(0,i).every(Boolean) });
+ if(aligned.every(Boolean)&&!MIRRORS.solved){
+  MIRRORS.solved=true;
+  MIRRORS.segs.forEach(sg=>{ sg.material.color.setHex(0xFFD60A); sg.visible=true });
+  MIRRORS.eye.material.emissiveIntensity=2.6; MIRRORS.eye.material.color.setHex(0xFFD60A);
+  burst(MIRRORS.eye.position,0xFFD60A,20); sfx('shard');
+  toast('☀️ THE BEAM STRIKES THE EYE! The Jungle Temple\'s secret cache is revealed!',3800);
+  openSecret(MIRRORS.door,'Behind it: the Jungle Temple cache chest.');
+ }
+}
+function pushStatue(stt){
+ let px=playerGroup.position.x,pz=playerGroup.position.z;
+ let dx=stt.g.position.x-px,dz=stt.g.position.z-pz,d=Math.hypot(dx,dz)||1;
+ let nx=clamp(stt.g.position.x+dx/d*1.5,61.5,74.5), nz=clamp(stt.g.position.z+dz/d*1.5,52.5,59.8);
+ stt.g.position.x=nx; stt.g.position.z=nz; stt.g.position.y=groundHeightAt(nx,nz);
+ stt.x=nx; stt.z=nz; if(stt.entry){ stt.entry.x=nx; stt.entry.z=nz }
+ sfx('door'); burst(stt.g.position,0xCBBFA3,6);
+ let pd=Math.hypot(nx-stt.pad[0],nz-stt.pad[1]);
+ if(pd<0.85){
+  stt.g.position.x=stt.pad[0]; stt.g.position.z=stt.pad[1]; stt.g.position.y=groundHeightAt(stt.pad[0],stt.pad[1]);
+  stt.locked=true; stt.figMat.color.setHex(0xFFD60A);
+  sfx('shard'); burst(stt.g.position,0xFFD60A,14);
+  let left=STATUES.filter(s=>!s.locked).length;
+  toast(left?'🔱 A guardian statue settles onto its pad with a deep boom! '+left+' to go':'🔱 THE LAST STATUE LOCKS HOME!',3000);
+  if(!left)openSecret(STATUES.door,'Behind the fort\'s south wall: a hidden cache chest.');
+ } else toast('🔱 The statue grinds across the courtyard… ('+pd.toFixed(1)+'m from its golden pad)',1500);
+}
+function buildPuzzles(){
+ /* — THE MIRROR OF LIGHT (Jungle Temple): rotate 3 mirrors so the sun-beam
+      travels crystal → mirror → mirror → mirror → the temple's eye. — */
+ let srcY=groundHeightAt(-84,44);
+ let src=new THREE.Group(); src.position.set(-84,srcY,44); scene.add(src);
+ let sp=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.48,2.4,8),tMat(TEX.stone,0xD8CCAA)); sp.position.y=1.2; sp.castShadow=true; src.add(sp);
+ let cry=new THREE.Mesh(new THREE.OctahedronGeometry(0.5),new THREE.MeshBasicMaterial({color:0xFFD60A})); cry.position.y=2.9; src.add(cry);
+ let eye=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),new THREE.MeshStandardMaterial({color:0x67E8F9,emissive:0x0E7490,emissiveIntensity:.6})); eye.position.set(-68,groundHeightAt(-68,59)+3.6,59); scene.add(eye);
+ let mpos=[[-78,50],[-71,45],[-64,50]], mcorrect=[3,1,5], mirrors=[];
+ mpos.forEach((mp,i)=>{
+  let g=new THREE.Group(); g.position.set(mp[0],groundHeightAt(mp[0],mp[1]),mp[1]); scene.add(g);
+  let stand=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.2,1.6,7),tMat(TEX.wood)); stand.position.y=0.8; g.add(stand);
+  let disc=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.07,18),new THREE.MeshStandardMaterial({color:0xDCE9F2,metalness:.9,roughness:.12})); disc.rotation.x=Math.PI/2; disc.position.y=1.9; disc.castShadow=true; g.add(disc);
+  let rim=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.05,6,20),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.7,roughness:.3})); rim.position.y=1.9; g.add(rim);
+  let st={g:g,step:(mcorrect[i]+3)%8,correct:mcorrect[i],x:mp[0],z:mp[1]};
+  g.rotation.y=st.step*Math.PI/4; mirrors.push(st);
+  addInteract(mp[0],mp[1],3.2,'Rotate the Mirror',()=>!MIRRORS.solved,()=>{ st.step=(st.step+1)%8; st.g.rotation.y=st.step*Math.PI/4; sfx('lamp'); updateMirrorBeam(); let n=MIRRORS.list.filter(m=>m.step===m.correct).length; toast('🪞 The mirror turns with a stone click — '+n+' / 3 mirrors now catch the light',1800); });
+ });
+ let pts=[new THREE.Vector3(-84,srcY+2.9,44)];
+ mirrors.forEach(m=>pts.push(new THREE.Vector3(m.x,groundHeightAt(m.x,m.z)+1.9,m.z)));
+ pts.push(eye.position.clone());
+ let segs=[];
+ for(let i=0;i<4;i++){ let geo=new THREE.BufferGeometry().setFromPoints([pts[i],pts[i+1]]); let ln=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x7DD3FC,transparent:true,opacity:.75})); scene.add(ln); segs.push(ln); }
+ let jdoor=makeSecretSlab(-58,groundHeightAt(-58,50)+1.6,50,3.4,3.2,0.7,'down');
+ puzzleChest(-58,53.5);
+ MIRRORS={list:mirrors,segs:segs,eye:eye,solved:false,door:jdoor};
+ updateMirrorBeam();
+ /* — THE GUARDIAN STATUES (Desert Fort): push all 3 statues onto their
+      golden pads and the fort's secret door grinds open. — */
+ let pads=[[64,54],[68,57.5],[72,54]], starts=[[64,58.6],[68,52.8],[72,58.6]];
+ pads.forEach(pd=>{ let ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,0.09,8,22),new THREE.MeshBasicMaterial({color:0xFFD60A,transparent:true,opacity:.55})); ring.rotation.x=Math.PI/2; ring.position.set(pd[0],groundHeightAt(pd[0],pd[1])+0.16,pd[1]); scene.add(ring); });
+ let sdoor=makeSecretSlab(68,groundHeightAt(68,60.5)+1.7,60.5,3.4,3.4,0.7,'side');
+ STATUES.door=sdoor;
+ puzzleChest(68,65.5);
+ starts.forEach((st2,i)=>{
+  let g=new THREE.Group(); g.position.set(st2[0],groundHeightAt(st2[0],st2[1]),st2[1]); scene.add(g);
+  let base=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.5,1.3),tMat(TEX.stone,0xCBBFA3)); base.position.y=0.25; base.castShadow=true; g.add(base);
+  let fm=new THREE.MeshStandardMaterial({map:TEX.rock,color:0xB9AE97,roughness:.95});
+  let fig=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.48,1.5,8),fm); fig.position.y=1.25; fig.castShadow=true; g.add(fig);
+  let head=new THREE.Mesh(new THREE.SphereGeometry(0.34,9,8),fm); head.position.y=2.25; g.add(head);
+  let stt={g:g,pad:pads[i],locked:false,x:st2[0],z:st2[1],figMat:fm,entry:null};
+  STATUES.push(stt);
+  stt.entry=addInteract(st2[0],st2[1],3.4,'Push the Guardian Statue',()=>!stt.locked,()=>pushStatue(stt));
+ });
+}
+
+/* ---- 5) KAALASURA: arena of fire + Phase III fire barrage ---- */
+function igniteArena(){
+ if(!scene||scene.userData.arenaLit)return; scene.userData.arenaLit=true;
+ [[48,-56],[68,-56],[48,-36],[68,-36]].forEach(fp=>{
+  let gy=groundHeightAt(fp[0],fp[1]);
+  let pil=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.72,3.4,8),rockMat(0x8D8578)); pil.position.set(fp[0],gy+1.7,fp[1]); pil.castShadow=true; scene.add(pil);
+  let fl=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.9,8),new THREE.MeshBasicMaterial({color:0xFF7A33,transparent:true,opacity:.92})); fl.position.set(fp[0],gy+4.3,fp[1]); scene.add(fl);
+  if(!scene.userData.arenaFlames)scene.userData.arenaFlames=[];
+  scene.userData.arenaFlames.push(fl);
+ });
+ toast('🔥 Phase II — pillars of fire rise around the arena! The fight has changed…',3600);
+}
+function spawnFireball(e,angOff){
+ let g=new THREE.Group();
+ let b=new THREE.Mesh(new THREE.SphereGeometry(0.34,9,8),new THREE.MeshBasicMaterial({color:0xFF6B33})); g.add(b);
+ if(TEX.glow){ let s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xFF8C42,transparent:true,opacity:.7,depthWrite:false})); s.scale.set(2.4,2.4,1); g.add(s); }
+ g.position.copy(e.obj.position); g.position.y+=5.4; scene.add(g);
+ let tp=playerGroup.position, dir=new THREE.Vector3(tp.x-g.position.x,0,tp.z-g.position.z);
+ let dist=dir.length()||1; dir.normalize();
+ let cs=Math.cos(angOff||0), sn=Math.sin(angOff||0);
+ let vx=dir.x*cs-dir.z*sn, vz=dir.x*sn+dir.z*cs;
+ FBALLS.push({obj:g,vel:new THREE.Vector3(vx*15,0,vz*15),life:dist/15+0.5});
+ sfx('shoot');
 }
 
 /* ============ WORLD MAP (M) — discovered & undiscovered places ============
@@ -1870,8 +2195,9 @@ function tryMove(dx,dz,dt,force){
  let p=playerGroup.position; let nx=clamp(p.x+dx,-106,106), nz=clamp(p.z+dz,-106,106);
  let target=groundHeightAt(nx,nz);
  if(target>p.y+0.6){
-   // wall: climb it if reachable and we have stamina
-   if(!force && target-p.y<=9.5 && state.stam>4){ p.y+=7*dt; climbing=true; state.stam=Math.max(0,state.stam-16*dt); return }
+   // wall: climb it — ANY cliff, temple wall or mountain face, while stamina lasts
+   if(!force && target-p.y<=60 && state.stam>3){ p.y+=5.6*dt; climbing=true; state.stam=Math.max(0,state.stam-15*dt); if(!state._climbHint){state._climbHint=true; toast('🧗 Climbing! It drains stamina — top out, or drop and glide (Space)',2800)} return }
+   if(!force && state.stam<=3 && performance.now()-(state._tiredAt||0)>4000){ state._tiredAt=performance.now(); toast('😮‍💨 Too tired to climb — let stamina refill on the ground') }
    // slide along the wall: try one axis at a time
    if(groundHeightAt(nx,p.z)<=p.y+0.6) p.x=nx;
    else if(groundHeightAt(p.x,nz)<=p.y+0.6) p.z=nz;
@@ -1903,13 +2229,25 @@ function animate(){
    let moving=len>0.12;
    let sprint=keys.shift&&state.stam>5&&moving;
    if(sprint) state.stam=Math.max(0,state.stam-24*dt); else if(!gliding) state.stam=Math.min(100,state.stam+15*dt);
-   if(moving){
+   if(moving&&riding&&horse){
+     let gallop=keys.shift&&horseStam>4;
+     if(gallop)horseStam=Math.max(0,horseStam-20*dt);
+     let sp=gallop?21.5:11;
+     let sin=Math.sin(yaw),cos=Math.cos(yaw);
+     let wx=mx*cos-mz*sin, wz=mx*sin+mz*cos;
+     moveHorse(wx*sp*dt,wz*sp*dt);
+     horse.g.rotation.y=Math.atan2(wx,wz);
+     playerGroup.rotation.y=horse.g.rotation.y;
+     horseMoveT+=dt*(gallop?2.4:1.5);
+   }
+   else if(moving){
      let sp=h.speed*(sprint?1.55:1)*(state.blocking?0.45:1);
      let sin=Math.sin(yaw),cos=Math.cos(yaw);
      let wx=mx*cos-mz*sin, wz=mx*sin+mz*cos;
      tryMove(wx*sp*dt,wz*sp*dt,dt,false);
      playerGroup.rotation.y=Math.atan2(wx,wz);
    }
+   if(riding&&!moving)horseStam=Math.min(100,horseStam+14*dt);
    // vertical physics
    let p=playerGroup.position, floor=groundHeightAt(p.x,p.z);
    if(climbing){ vy=0; }
@@ -1925,6 +2263,7 @@ function animate(){
      if(p.y<=floor){p.y=floor; vy=0; onGround=true}
    } else { p.y=floor; vy=0; }
    if(onGround&&p.y<floor)p.y=floor;
+   if(riding&&horse){ p.y=horse.g.position.y+1.45; vy=0; onGround=true; if(gliding){ gliding=false; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=false; } }
    let rr=Math.hypot(p.x,p.z); if(rr>108){p.x*=108/rr; p.z*=108/rr}
    // shard collect + spin
    shards.forEach(s=>{ if(s.visible){s.rotation.y+=1.8*dt; s.position.y=s.userData.baseY+Math.sin(state.time*2)*0.3; if(Math.hypot(s.position.x-p.x,s.position.z-p.z)<3.6 && Math.abs(s.position.y-p.y)<5){s.visible=false; state.shards++; state.score+=200; if(s.userData.idx===0)shard0Got=true; sfx('shard'); advanceChapter(); reactionFX("DIVINE SHARD "+state.shards+" / 5", s.userData.name); toast(state.shards>=5?"🔓 All 5 Shards! The Final Temple seal is BROKEN — Kaalasura awaits!":"Shard collected! "+(5-state.shards)+" to go",3600); if(state.shards>=5&&!state.sealAnnounced){state.sealAnnounced=true} updateHUD(); }}});
@@ -1949,7 +2288,7 @@ function animate(){
    // chest lids ease open on their hinge
    chests.forEach(c=>{if(c.userData.lidPivot){let lp=c.userData.lidPivot; lp.rotation.x+=((c.userData.lidTarget||0)-lp.rotation.x)*Math.min(1,dt*4)}});
    // living world + combat runtime: NPCs, projectiles, swing animations, bells
-   updateNPCs(dt); updateCombatFx(dt); updateBells(dt);
+   updateNPCs(dt); updateCombatFx(dt); updateBells(dt); updateHorse(dt); updateEvents(dt); updateSecrets(dt);
    // drifting dust motes in the sunlight
    if(scene.userData.dust){scene.userData.dust.rotation.y+=dt*0.005; scene.userData.dust.position.y=Math.sin(state.time*0.3)*0.5}
    // Ayodhya life: flowing Sarayu, waving flags, bobbing boats (cheap, runs even before start)
@@ -1976,6 +2315,7 @@ function drawMinimap(){
  ZONES.forEach(z=>{ctx.fillStyle="#FFD60A"; ctx.beginPath(); ctx.arc(118+z.x,118+z.z,7,0,7); ctx.fill(); ctx.fillStyle="#FFF"; ctx.font="9px sans-serif"; ctx.fillText((z.name.split(" ")[1]||""),110+z.x,133+z.z)});
  enemies.forEach(e=>{if(e.alive&&!(e.isBoss&&state.shards<5)){ctx.fillStyle="#EF4444"; ctx.fillRect(116+e.obj.position.x,116+e.obj.position.z,4,4)}});
  shards.forEach(s=>{if(s.visible){ctx.fillStyle="#22D3EE"; ctx.fillRect(114+s.position.x,114+s.position.z,8,8)}});
+ if(typeof activeEvent!=='undefined'&&activeEvent){ctx.fillStyle="#38BDF8"; ctx.beginPath(); ctx.arc(118+activeEvent.x,118+activeEvent.z,5+Math.sin(state.time*5)*1.6,0,7); ctx.fill(); ctx.fillStyle="#FFF"; ctx.font="bold 9px sans-serif"; ctx.fillText("EVENT",104+activeEvent.x,108+activeEvent.z)}
  ctx.fillStyle="#FF5C00"; ctx.beginPath(); ctx.arc(118+playerGroup.position.x,118+playerGroup.position.z,6,0,7); ctx.fill();
 }
 
@@ -1988,7 +2328,7 @@ window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();
  if(k==='w'||k==='arrowup')keys.w=true; if(k==='s'||k==='arrowdown')keys.s=true; if(k==='a'||k==='arrowleft')keys.a=true; if(k==='d'||k==='arrowright')keys.d=true; if(k==='shift')keys.shift=true;
  if(k==='b')blockStart();
  if(k===' ') {e.preventDefault(); if(started)jumpGlide()}
- if(k==='f')attack(); if(k==='q')useAbility(); if(k==='e')interact(); if(k==='c')doDodge(); if(k==='l')toggleLock(); if(k==='r')cycleWeapon(); if(k==='h')useHerb();
+ if(k==='f')attack(); if(k==='q')useAbility(); if(k==='e')interact(); if(k==='c')doDodge(); if(k==='l')toggleLock(); if(k==='r')cycleWeapon(); if(k==='h')useHerb(); if(k==='v')horseButton();
  if(k==='1')switchHero(0); if(k==='2')switchHero(1); if(k==='3')switchHero(2);});
 window.addEventListener('keyup',e=>{let k=e.key.toLowerCase(); if(k==='w'||k==='arrowup')keys.w=false; if(k==='s'||k==='arrowdown')keys.s=false; if(k==='a'||k==='arrowleft')keys.a=false; if(k==='d'||k==='arrowright')keys.d=false; if(k==='shift')keys.shift=false; if(k==='b')blockEnd();});
 /* touch joystick */

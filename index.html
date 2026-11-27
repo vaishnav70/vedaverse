@@ -40,7 +40,7 @@ button{cursor:pointer;min-height:38px;font-family:inherit}
 #toast{position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:40;background:#12100C;color:#FFF3C4;padding:11px 16px;border-radius:999px;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:none;max-width:92vw;text-align:center}
 #reaction{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:30;font-family:Marcellus,serif;font-size:42px;color:#FFD60A;text-shadow:0 4px 0 #7C2D12,0 10px 30px rgba(0,0,0,.6);display:none;text-align:center;line-height:.95;pointer-events:none}
 #reaction small{display:block;font-family:"Plus Jakarta Sans";font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:white;margin-top:8px}
-#prompt{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);z-index:38;background:rgba(18,16,12,.94);color:#FFE9A8;padding:11px 18px;border-radius:999px;font-weight:800;font-size:14.5px;border:1.5px solid #C9A227;box-shadow:0 12px 30px rgba(0,0,0,.45);display:none;text-align:center;max-width:92vw;pointer-events:none}
+#prompt{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);z-index:38;background:rgba(18,16,12,.94);color:#FFE9A8;padding:11px 18px;border-radius:999px;font-weight:800;font-size:14.5px;border:1.5px solid #C9A227;box-shadow:0 12px 30px rgba(0,0,0,.45);display:none;text-align:center;max-width:92vw;pointer-events:auto;cursor:pointer}
 #prompt b{color:#fff;background:#FF5C00;border-radius:6px;padding:1px 7px}
 .centerModal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(900px 500px at 20% 0%,#7C2D12 0%,transparent 50%),linear-gradient(160deg,#0F241B,#1A1206)}
 #intro{background:linear-gradient(165deg,rgba(15,30,20,.62),rgba(20,12,4,.82))}
@@ -75,7 +75,7 @@ body.touch #joyBase.on{display:block}
 .mapPoi{display:flex;gap:10px;align-items:center;padding:8px 4px;border-top:1px dashed #DDD;font-size:13px}
 .mapPoi.locked{opacity:.55}
 .mapPoiIcon{font-size:19px}
-@media(max-width:820px){#prompt{bottom:296px;font-size:13px;padding:9px 13px}.quest{display:none!important}.hud{max-width:250px;left:8px;bottom:8px}.charCard{width:76px;padding:6px}.charCard span{display:none}.charCard strong{font-size:12px}.modalCard{padding:18px}.grid3{grid-template-columns:1fr}.grid3 .heroCard{display:flex;gap:10px;align-items:flex-start}.controls{bottom:158px;right:8px}.controls .btnRow{max-width:196px}.controls .btnRow:last-of-type{display:none}.controls>div:last-child{display:none}#minimap{display:none}.topbar{flex-wrap:wrap}.pill{font-size:11px;padding:5px 7px}.dot{width:14px;height:14px;font-size:9px}.actionBtn{padding:9px 11px;font-size:12px}#reaction{font-size:30px}#toast{top:104px}}
+@media(max-width:820px){#prompt{bottom:190px;font-size:13px;padding:9px 13px}.quest{display:none!important}.hud{max-width:250px;left:8px;bottom:8px}.charCard{width:76px;padding:6px}.charCard span{display:none}.charCard strong{font-size:12px}.modalCard{padding:18px}.grid3{grid-template-columns:1fr}.grid3 .heroCard{display:flex;gap:10px;align-items:flex-start}.controls{bottom:158px;right:8px}.controls .btnRow{max-width:196px}.controls .btnRow:last-of-type{display:none}.controls>div:last-child{display:none}#minimap{display:none}.topbar{flex-wrap:wrap}.pill{font-size:11px;padding:5px 7px}.dot{width:14px;height:14px;font-size:9px}.actionBtn{padding:9px 11px;font-size:12px}#reaction{font-size:30px}#toast{top:104px}}
 </style>
 </head>
 <body>
@@ -91,7 +91,7 @@ body.touch #joyBase.on{display:block}
 </div>
 
 <div id="toast"></div>
-<div id="prompt"></div>
+<div id="prompt" onclick="interact()"></div>
 
 <!-- DIALOGUE -->
 <div id="dlg">
@@ -123,11 +123,11 @@ body.touch #joyBase.on{display:block}
   <div id="eventObjectives"></div>
   <div style="margin-top:10px"><div style="font-size:11px;font-weight:900;letter-spacing:.08em">TELEPORT WAYPOINTS — CLICK TO TRAVEL</div><div class="waypoints" id="waypoints" style="margin-top:7px"></div></div>
   <div style="margin-top:10px;background:#12100C;color:#FFEAA7;border-radius:12px;padding:10px;font-size:12px;line-height:1.6">
-    <b>⚡ Reactions Lab</b><br>
-    🔥 Agni + 💨 Vayu = <b>Blaze Storm</b><br>
-    💧 Jal + ⚡ Vidyut Asura = <b>Shock Blast</b><br>
-    💧 Jal + 🪨 Prithvi Asura = <b>Mud Trap</b><br>
-    <span style="color:#fff;opacity:.8">Hit an enemy — it keeps your element as an aura (watch it glow). Switch hero (1/2/3) and hit again fast to trigger the reaction.</span>
+    <b>⚡ Bhasm's Powers</b><br>
+    🔱 <b>F</b> Trishul Combo — 3 hits, brands an Asura with a 🔥 Agni aura<br>
+    🔥 <b>Q</b> Fire Trident — hurls a burning trishul (5s cooldown)<br>
+    💥 <b>X</b> Tandava Nova — ash-fire blast all around you (20s cooldown)<br>
+    <span style="color:#fff;opacity:.8">Brand an Asura with your combo, then detonate its glowing aura with the Fire Trident = <b>BLAZE STORM</b> (+40 bonus damage).</span>
   </div>
   <canvas id="minimap" width="236" height="236" style="width:100%;height:150px;margin-top:10px"></canvas>
 </aside>
@@ -135,37 +135,13 @@ body.touch #joyBase.on{display:block}
 <div class="hud gameUI" id="uiHud">
   <div class="charRow" id="charRow"></div>
   <div class="bars">
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span id="activeName">Aarav • Agni Warrior</span><span id="hpText">100 / 100 HP</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span id="activeName">Bhasm • The Ashen Ascetic</span><span id="hpText">100 / 100 HP</span></div>
     <div class="bar"><i id="hpBar" style="width:100%;background:#22C55E"></i></div>
     <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.9"><span>Stamina (sprint • glide • climb)</span><span id="stamText">100</span></div>
     <div class="bar" style="margin-bottom:2px"><i id="stamBar" style="width:100%;background:#FACC15"></i></div>
-    <div id="abilityText" style="font-size:12px;margin-top:6px">🔥 Q: Flame Burst &nbsp;•&nbsp; F: Sword Slash</div>
+    <div id="abilityText" style="font-size:12px;margin-top:6px">🔱 F: Trishul Combo • Q: Fire Trident • X: Tandava Nova</div>
     <div id="auraHint">Explore — follow the golden shard beacons ✦</div>
   </div>
-</div>
-
-<div class="controls gameUI" id="uiControls">
-  <div class="btnRow">
-    <button class="actionBtn primary" onclick="attack()">⚔️ ATTACK [F]</button>
-    <button class="actionBtn gold" onclick="useAbility()">✨ ABILITY [Q]</button>
-    <button class="actionBtn light" onclick="interact()">🙏 INTERACT [E]</button>
-    <button class="actionBtn dark" onclick="jumpGlide()">🪶 JUMP / GLIDE</button>
-    <button class="actionBtn gold" onclick="horseButton()">🐎 HORSE [V]</button>
-    <button class="actionBtn light" onpointerdown="blockStart()" onpointerup="blockEnd()" onpointerleave="blockEnd()">🛡️ BLOCK (hold)</button>
-    <button class="actionBtn light" onclick="doDodge()">🌀 DODGE [C]</button>
-  </div>
-  <div class="btnRow">
-    <button class="actionBtn light" onclick="toggleDay()">🌙 Day / Night</button>
-    <button class="actionBtn light" id="muteBtn" onclick="toggleMute()">🔊 Sound</button>
-    <button class="actionBtn light" onclick="toggleLock()">🎯 LOCK [L]</button>
-    <button class="actionBtn light" onclick="cycleWeapon()">🔱 WEAPON [R]</button>
-    <button class="actionBtn light" onclick="showBag()">🎒 BAG [Tab]</button>
-    <button class="actionBtn light" onclick="toggleWorldMap()">🗺️ MAP [M]</button>
-    <button class="actionBtn light" onclick="togglePause()">⏸️ PAUSE [Esc]</button>
-    <button class="actionBtn light" onclick="showHelp()">⌨️ Controls</button>
-    <button class="actionBtn light" onclick="resetGame()">↺ Restart</button>
-  </div>
-  <div style="background:rgba(0,0,0,.75);color:white;padding:8px 11px;border-radius:999px;font-size:11px;font-weight:700">WASD Move • Drag Mouse to Look • Shift Sprint • Space Jump, Space again in Air = Peacock Glide • Walk into any wall to Climb • V = Horse Whistle • 1/2/3 Switch Hero</div>
 </div>
 
 <div id="joyBase"><div id="joyKnob">✥</div></div>
@@ -174,13 +150,13 @@ body.touch #joyBase.on{display:block}
 <div class="centerModal" id="intro">
   <div class="modalCard">
     <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="background:#FFEDD5;color:#9A3412;padding:6px 10px;border-radius:99px;font-weight:900;font-size:11px;letter-spacing:.08em">VEDAVERSE • THE FORGOTTEN AGE • OPEN WORLD</span><span style="background:#CCFBF1;color:#115E59;padding:6px 10px;border-radius:99px;font-weight:900;font-size:11px">5 REGIONS • 1 BOSS • 5 SHARDS</span></div>
-    <h1>A floating<br><em>ancient India</em><br>needs its heroes.</h1>
+    <h1>A floating<br><em>ancient India</em><br>needs its hero.</h1>
     <p style="font-size:15px;line-height:1.6;color:#444;max-width:720px;margin:6px 0 0">Ayodhya glitters on the Sarayu. Beyond it — a jungle temple swallowed by vines, a desert fort of red stone, and a snow peak where the wind never stops. South across the river, the ancient villages still farm, forge and fire their pots the old way — and high in the north, above the clouds, the Divine Realms drift on floating mountains. The Asuras have stolen the <b>5 Divine Shards</b>. Without them, Kaalasura rises in the Final Temple.</p>
     <button class="enterBtn" id="enterBtnTop" onclick="startGame()">▶ &nbsp; ENTER VEDAVERSE — START IN AYODHYA</button>
     <p id="bootMsg" style="text-align:center;font-size:12.5px;font-weight:700;color:#0E766E;margin:8px 0 0">⏳ Loading the 3D world…</p>
     <div class="grid3" id="introCards"></div>
     <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px" class="grid3">
-      <div style="background:#12100C;color:white;border-radius:18px;padding:16px"><b style="font-family:Marcellus,serif;font-size:18px">How to play in 60 seconds</b><p style="color:#DDD;font-size:13px;line-height:1.7">Move with <span class="kbd">W A S D</span> (or the joystick on phone), drag to look around. Press <span class="kbd">1 2 3</span> to switch heroes mid-fight — hit an enemy, switch, hit again to trigger an <b>Elemental Reaction</b>. Follow the glowing shard beacons, open chests, activate waypoints, light each temple's 3 pillars, then face Kaalasura.</p></div>
+      <div style="background:#12100C;color:white;border-radius:18px;padding:16px"><b style="font-family:Marcellus,serif;font-size:18px">⚔️ Controls — learn them here; the screen stays clean in play</b><p style="color:#DDD;font-size:13px;line-height:1.75"><b>Move</b> <span class="kbd">W A S D</span> • <b>Look</b> drag mouse or finger • <b>Sprint</b> <span class="kbd">Shift</span> • <b>Jump / Glide</b> <span class="kbd">Space</span> (press again in the air) • <b>Climb</b> walk into any wall<br><b>🔱 Attack</b> <span class="kbd">F</span> — 3-hit trishul combo, the 3rd hit knocks back • <b>🔥 Fire Trident</b> <span class="kbd">Q</span> — hurls a burning trishul (5s cooldown) • <b>💥 Tandava Nova — special power</b> <span class="kbd">X</span> — ash-fire blast all around you (20s cooldown)<br><b>Interact</b> <span class="kbd">E</span> • <b>Block / Parry</b> hold <span class="kbd">B</span> or right mouse • <b>Dodge</b> <span class="kbd">C</span> • <b>Lock-on</b> <span class="kbd">L</span> • <b>Weapon</b> <span class="kbd">R</span> • <b>Horse</b> <span class="kbd">V</span> • <b>Map</b> <span class="kbd">M</span> • <b>Bag</b> <span class="kbd">Tab</span> • <b>Pause</b> <span class="kbd">Esc</span><br>📱 <b>On phone:</b> joystick to move, drag to look, <b>tap</b> = attack, <b>press &amp; hold</b> = Fire Trident, <b>two-finger tap</b> = Tandava Nova, tap the gold prompt to interact. No buttons clutter the screen while you play — your health, stamina and power cooldowns live in the corner panel.</p></div>
       <div style="background:#FFF;border:1px solid #EEE2BE;border-radius:18px;padding:16px"><b>Explore like Genshin</b><ul style="font-size:13px;line-height:1.7;color:#555;padding-left:18px;margin:6px 0"><li>🪶 Glide from the snow peak with the peacock-feather glider</li><li>🧗 Climb ANY cliff, temple wall &amp; mountain — stamina makes it strategic</li><li>🐎 Whistle [V] for your divine horse and gallop the 5.9 km world</li><li>🌍 Living world events — road ambushes, lost travellers, village attacks, a shrine that appears only at night</li><li>🧩 Real temple puzzles — pillar orders, light mirrors, guardian statues, secret doors</li><li>🎁 12 hidden chests • 🌀 Teleport waypoints</li><li>🗺️ Press <b>M</b> for the world map — 5 regions, roads, the Sarayu, discovered &amp; undiscovered places</li><li>🧩 3-pillar puzzles reveal every shard</li></ul></div>
     </div>
     <button class="enterBtn" onclick="startGame()">▶ &nbsp; START THE QUEST</button>
@@ -243,9 +219,11 @@ function sfx(n){try{
  else if(n==='herb'){tone(740,0.1,'sine',0.09);tone(1108,0.15,'sine',0.09,null,0.07)}
  else if(n==='quest'){[659,784,988].forEach((f,i)=>tone(f,0.14,'triangle',0.1,null,i*0.07))}
  else if(n==='swing2'){tone(520,0.08,'triangle',0.055,150)}
+ else if(n==='fire'){tone(180,0.35,'sawtooth',0.13,950); tone(90,0.3,'square',0.07,320,0.03)}
+ else if(n==='nova'){tone(64,0.8,'sine',0.22,30); tone(150,0.5,'sawtooth',0.12,38,0.04); tone(1150,0.35,'sine',0.05,240,0.12)}
  else if(n==='teleport')tone(220,0.3,'sine',0.1,880);
 }catch(e){}}
-function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇 Muted':'🔊 Sound';if(!muted)sfx('pickup')}
+function toggleMute(){muted=!muted;let b=$('muteBtn');if(b)b.textContent=muted?'🔇 Muted':'🔊 Sound';if(!muted)sfx('pickup')}
 
 /* ============ game data ============ */
 let scene,camera,renderer,playerGroup,clock3;
@@ -253,15 +231,15 @@ let keys={},vy=0,onGround=true,gliding=false,yaw=0,pitch=0.25,camDist=13;
 let isDay=true,started=false,shakeT=0,hudT=0,frame=0,climbing=false;
 let bootOK=false,bootError=null,LIGHT=false,camSnap=false,perfLevel=0,fpsAcc=0,fpsN=0,perfToastShown=false;
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-let state={hp:100,maxHp:100,stam:100,coins:0,score:0,level:1,xp:0,shards:0,chests:0,reactions:0,time:0,active:0,bossDefeated:false,sealAnnounced:false,weapon:'sword',herbs:1,spice:0,lotus:0,grain:0,flames:0,manuscripts:0,kills:0,chapter:-1,blocking:false,blockT:0,counterUntil:0,dodgeUntil:0,comboStep:0,lastAtkT:0,paused:false};
+let state={hp:100,maxHp:100,stam:100,coins:0,score:0,level:1,xp:0,shards:0,chests:0,reactions:0,time:0,active:0,bossDefeated:false,sealAnnounced:false,weapon:'spear',herbs:1,spice:0,lotus:0,grain:0,flames:0,manuscripts:0,kills:0,chapter:-1,blocking:false,blockT:0,counterUntil:0,dodgeUntil:0,comboStep:0,lastAtkT:0,paused:false};
 let uiLock=false,bellRung=false,shard0Got=false;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const lerp=(a,b,t)=>a+(b-a)*t;
-const HEROES=[
- {name:"Aarav",title:"Agni Warrior",elem:"Agni",icon:"🔥",color:0xFF5C00,bg:"#FFF1E6",desc:"Fire sword • Burns enemies",ability:"Flame Burst",range:5.5,dmg:26,speed:13.5},
- {name:"Meera",title:"Jal Healer",elem:"Jal",icon:"💧",color:0x0284C7,bg:"#E0F2FE",desc:"Water bow • Heals team (Q)",ability:"Healing Rain",range:16,dmg:18,speed:12.5},
- {name:"Vayu",title:"Wind Archer",elem:"Vayu",icon:"💨",color:0x0E766E,bg:"#CCFBF1",desc:"Wind arrows • Fastest movement",ability:"Wind Dash",range:14,dmg:20,speed:17.5},
-];
+/* ONE hero now — Bhasm, the Ashen Ascetic: an original fictional warrior
+   of VedaVerse, ash-grey skin, dreadlocks, skull beads and a flaming
+   trishul. No hero switching: his combo, Fire Trident and Tandava Nova
+   are the whole kit. */
+const HERO={name:"Bhasm",title:"The Ashen Ascetic",elem:"Agni",icon:"🔱",color:0xFF7A1A,bg:"#FFE9D6",desc:"Flaming trishul • Ash-smeared ascetic warrior",ability:"Tandava Nova",range:5.5,dmg:26,speed:14};
 const ELEM_ICON={Agni:"🔥",Jal:"💧",Vayu:"💨",Vidyut:"⚡",Prithvi:"🪨",Kaal:"💀"};
 const ELEM_COLOR={Agni:0xFF5C00,Jal:0x38BDF8,Vayu:0x14B8A6,Vidyut:0xFACC15,Prithvi:0xA16207,Kaal:0x7F1D1D};
 const REACTIONS={
@@ -534,6 +512,19 @@ function initThree(){
  window.addEventListener('pointercancel',()=>drag=false);
  window.addEventListener('pointermove',e=>{if(!drag)return; yaw-=(e.clientX-lx)*0.0052; pitch=clamp(pitch+(e.clientY-ly)*0.004,0.04,1.05); lx=e.clientX; ly=e.clientY});
  window.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.01,7,20)},{passive:true});
+ // Clean-screen combat input (no buttons in play): a quick tap / click =
+ // trident attack, press-and-hold = Fire Trident, two-finger tap = Tandava
+ // Nova. Dragging still only moves the camera.
+ let tapCand=null,touchPtrs=new Set();
+ renderer.domElement.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'){ touchPtrs.add(e.pointerId); if(touchPtrs.size===2){ if(tapCand){clearTimeout(tapCand.timer); tapCand=null} specialPower(); return } }
+   if(tapCand)clearTimeout(tapCand.timer);
+   tapCand={id:e.pointerId,t:performance.now(),x:e.clientX,y:e.clientY,used:false,timer:setTimeout(()=>{ if(tapCand&&!tapCand.used){ tapCand.used=true; fireTrident(); } },430)};
+ });
+ renderer.domElement.addEventListener('pointermove',e=>{ if(tapCand&&e.pointerId===tapCand.id&&Math.hypot(e.clientX-tapCand.x,e.clientY-tapCand.y)>14){ clearTimeout(tapCand.timer); tapCand.used=true; } });
+ function tapEnd(e){ if(e.pointerType==='touch')touchPtrs.delete(e.pointerId); if(tapCand&&e.pointerId===tapCand.id){ clearTimeout(tapCand.timer); if(!tapCand.used&&performance.now()-tapCand.t<280)attack(); tapCand=null; } }
+ renderer.domElement.addEventListener('pointerup',tapEnd);
+ renderer.domElement.addEventListener('pointercancel',tapEnd);
  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }
 function buildAyodhya(){
@@ -951,20 +942,72 @@ function setAura(e,elem){
  let ctx=e.auraCv.getContext('2d'); ctx.clearRect(0,0,96,96); ctx.font='72px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ELEM_ICON[elem]||'',48,52); e.auraTex.needsUpdate=true; e.auraSprite.visible=true;
 }
 function clearAura(e){e.aura=null; if(e.auraSprite)e.auraSprite.visible=false}
+/* ============ THE HERO — BHASM, THE ASHEN ASCETIC (3D) ============
+   Built from the reference look: ash-grey / blue-grey skin with ash
+   smears, long black dreadlocks, a red tilak and white ash lines on the
+   forehead, burning orange eyes, a necklace of skull beads over a bare
+   chest, a great skull belt buckle, tattered dark red-black robes,
+   bronze armlets, wrist and ankle beads, bare feet — and the tall
+   flaming Trishul of Embers in his right hand (built in buildWeaponMesh). */
 function rebuildPlayer(){
  while(playerGroup.children.length) playerGroup.remove(playerGroup.children[0]);
- let h=HEROES[state.active];
- cyl(0,1.3,0,.55,1.9,h.color,playerGroup); cyl(0,2.7,0,.38,.75,0xD9A066,playerGroup);
- // articulated weapon arm (swings in combos) + shield on the left arm (raises when blocking)
- let armR=new THREE.Group(); armR.position.set(0.66,2.1,0); playerGroup.add(armR);
- let armMesh=box(0,-0.55,0,0.2,1.1,0.2,0xD9A066,armR); armMesh.userData.noCloth=true;
- let mount=new THREE.Group(); mount.position.set(0,-1.05,0.08); armR.add(mount);
+ const SKIN=0x93A3B1, BONE=0xE3D7BE, HAIRC=0x191008, BRONZE=0x8A6D3B;
+ function M(geo,material,x,y,z,parent,noCloth){ let m=new THREE.Mesh(geo,material); m.position.set(x,y,z); m.castShadow=true; if(noCloth)m.userData.noCloth=true; (parent||playerGroup).add(m); return m }
+ function skinM(c){ return new THREE.MeshStandardMaterial({color:c||SKIN,roughness:.82,metalness:0}) }
+ // bare feet, ash-grey shins, bead anklets
+ [-0.22,0.22].forEach(fx=>{
+   M(new THREE.BoxGeometry(0.26,0.13,0.54),skinM(),fx,0.07,0.07,playerGroup,true);
+   let ank=M(new THREE.TorusGeometry(0.155,0.045,6,14),new THREE.MeshStandardMaterial({color:BRONZE,roughness:.5,metalness:.55}),fx,0.36,0,playerGroup,true); ank.rotation.x=Math.PI/2;
+   cyl(fx,0.66,0,0.125,0.6,SKIN,playerGroup).userData.noCloth=true;
+ });
+ // tattered robe skirt — dark red-black cloth with torn strips hanging
+ M(new THREE.CylinderGeometry(0.44,0.86,1.1,14,1,true),new THREE.MeshStandardMaterial({color:0x40120F,roughness:.95,side:THREE.DoubleSide}),0,1.32,0);
+ for(let i=0;i<9;i++){ let a=i/9*Math.PI*2, len=0.4+((i*53)%4)*0.14; let st=M(new THREE.BoxGeometry(0.17,len,0.035),mat(i%2?0x2A0B0C:0x5A1A12),Math.sin(a)*0.82,1.14-len/2,Math.cos(a)*0.82); st.rotation.y=a; st.rotation.z=(i%3-1)*0.13; }
+ // waist sash, bead belt and the great skull buckle
+ cyl(0,1.9,0,0.47,0.2,0x7A1F16,playerGroup);
+ let belt=M(new THREE.TorusGeometry(0.47,0.05,6,18),new THREE.MeshStandardMaterial({color:0x5E4326,roughness:.55,metalness:.4}),0,1.9,0,playerGroup,true); belt.rotation.x=Math.PI/2;
+ let skG=new THREE.Group(); skG.position.set(0,1.9,0.46); playerGroup.add(skG);
+ M(new THREE.SphereGeometry(0.21,10,9),new THREE.MeshStandardMaterial({color:BONE,roughness:.8}),0,0.03,0,skG,true).scale.set(1,1.12,0.92);
+ M(new THREE.BoxGeometry(0.24,0.15,0.17),new THREE.MeshStandardMaterial({color:BONE,roughness:.8}),0,-0.17,0.02,skG,true);
+ [-0.075,0.075].forEach(ex=>M(new THREE.SphereGeometry(0.048,6,6),mat(0x140B06),ex,0.05,0.17,skG,true));
+ // bare ash-grey torso with pale ash smears across chest and belly
+ cyl(0,2.4,0,0.36,0.85,SKIN,playerGroup).userData.noCloth=true;
+ cyl(0,2.62,0,0.4,0.42,SKIN,playerGroup).userData.noCloth=true;
+ [2.16,2.42,2.66].forEach((ay,i)=>cyl(0,ay,0,0.375+i*0.008,0.05,0xC9CFD4,playerGroup).userData.noCloth=true);
+ // necklace of skull beads + a smaller rudraksha strand
+ for(let i=0;i<=14;i++){ let a=-1.15+(i/14)*2.3, bx=Math.sin(a)*0.34, by=2.32+0.52*Math.pow(Math.abs(Math.sin(a)),1.15), bz=0.40*Math.cos(a); let big=i%3===1; M(new THREE.SphereGeometry(big?0.075:0.055,7,6),new THREE.MeshStandardMaterial({color:BONE,roughness:.8}),bx,by,bz,playerGroup,true); }
+ for(let i=0;i<=16;i++){ let a=-1.05+(i/16)*2.1, bx=Math.sin(a)*0.30, by=2.44+0.44*Math.pow(Math.abs(Math.sin(a)),1.15), bz=0.37*Math.cos(a); M(new THREE.SphereGeometry(0.04,6,5),mat(0x6B4226),bx,by,bz,playerGroup,true); }
+ // arms — the right is the articulated weapon arm; the left carries a bronze buckler
+ function buildArm(side){
+   let g=new THREE.Group(); g.position.set(0.55*side,2.7,0); playerGroup.add(g);
+   M(new THREE.BoxGeometry(0.19,0.62,0.19),skinM(),0,-0.28,0,g,true);
+   let al=M(new THREE.TorusGeometry(0.145,0.04,6,12),new THREE.MeshStandardMaterial({color:BRONZE,roughness:.45,metalness:.6}),0,-0.16,0,g,true); al.rotation.x=Math.PI/2;
+   M(new THREE.BoxGeometry(0.17,0.52,0.17),skinM(),0,-0.8,0,g,true);
+   [-0.98,-1.07,-1.16].forEach(wy=>{ let wb=M(new THREE.TorusGeometry(0.105,0.028,5,10),mat(0x6B4226),0,wy,0,g,true); wb.rotation.x=Math.PI/2; });
+   return g;
+ }
+ let armR=buildArm(1); buildArm(-1);
+ let mount=new THREE.Group(); mount.position.set(0,-1.08,0.08); armR.add(mount);
  playerGroup.userData.armR=armR; playerGroup.userData.weaponMount=mount; playerGroup.userData.atkStep=0;
- let shieldG=new THREE.Group(); shieldG.position.set(-0.68,1.7,0.18); playerGroup.add(shieldG);
- let shield=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.58,0.09,18),new THREE.MeshStandardMaterial({color:0xB45309,roughness:.35,metalness:.65})); shield.rotation.x=Math.PI/2; shield.castShadow=true; shield.userData.noCloth=true; shieldG.add(shield);
- let sBoss=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),new THREE.MeshStandardMaterial({color:0xFFD60A,metalness:.8,roughness:.25})); sBoss.userData.noCloth=true; shieldG.add(sBoss);
+ let shieldG=new THREE.Group(); shieldG.position.set(-0.62,2.0,0.18); playerGroup.add(shieldG);
+ let shield=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.08,16),new THREE.MeshStandardMaterial({color:0x6E4520,roughness:.4,metalness:.6})); shield.rotation.x=Math.PI/2; shield.castShadow=true; shield.userData.noCloth=true; shieldG.add(shield);
+ let sBoss=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.8,roughness:.25})); sBoss.userData.noCloth=true; shieldG.add(sBoss);
  playerGroup.userData.shield=shieldG;
  buildWeaponMesh();
+ // head — burning orange eyes, red tilak between white ash lines, gold earrings
+ let headG=new THREE.Group(); headG.position.set(0,3.14,0); playerGroup.add(headG);
+ M(new THREE.SphereGeometry(0.33,14,12),skinM(),0,0,0,headG,true).scale.set(1,1.12,1.02);
+ M(new THREE.SphereGeometry(0.23,10,8),skinM(),0,-0.17,0.05,headG,true);
+ [-0.115,0.115].forEach(ex=>{ M(new THREE.SphereGeometry(0.046,8,8),new THREE.MeshStandardMaterial({color:0xFF7A1A,emissive:0xFF5A00,emissiveIntensity:2.2}),ex,0.03,0.30,headG,true); });
+ M(new THREE.BoxGeometry(0.075,0.21,0.03),new THREE.MeshStandardMaterial({color:0xC22418,emissive:0x7A0E06,emissiveIntensity:.5,roughness:.6}),0,0.17,0.315,headG,true);
+ [-0.085,0.085].forEach(tx=>M(new THREE.BoxGeometry(0.032,0.19,0.03),mat(0xD8DDE2),tx,0.17,0.313,headG,true));
+ M(new THREE.BoxGeometry(0.3,0.035,0.02),mat(0xD8DDE2),0,0.09,0.318,headG,true);
+ [-1,1].forEach(s=>{ M(new THREE.SphereGeometry(0.07,7,6),skinM(),s*0.335,-0.02,0,headG,true); M(new THREE.TorusGeometry(0.055,0.016,5,10),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.8,roughness:.3}),s*0.35,-0.1,0,headG,true); });
+ // long black dreadlocks falling past the shoulders (face left clear), gold-bound topknot
+ let hairMat=new THREE.MeshStandardMaterial({color:HAIRC,roughness:1});
+ for(let i=0;i<16;i++){ let a=(i/16)*Math.PI*2; if(Math.abs(Math.sin(a))<0.35&&Math.cos(a)>0.5) continue; let len=0.95+((i*37)%5)*0.17+(Math.cos(a)<-0.4?0.35:0); let lk=M(new THREE.CylinderGeometry(0.045,0.032,len,5),hairMat,Math.sin(a)*0.29,0.12-len/2,Math.cos(a)*0.29,headG,true); lk.rotation.z=-Math.sin(a)*0.14; lk.rotation.x=Math.cos(a)*0.14; }
+ M(new THREE.SphereGeometry(0.14,8,7),hairMat,0,0.37,-0.04,headG,true);
+ let knot=M(new THREE.TorusGeometry(0.11,0.03,5,10),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.7,roughness:.35}),0,0.33,-0.04,headG,true); knot.rotation.x=Math.PI/2;
  let glide=new THREE.Group(); glide.name="glider";
  for(let i=-2;i<=2;i++){let f=cone(0,0,0,.28,1.7, i===0?0x0E766E:0x14B8A6,glide); f.rotation.z=i*.35; f.rotation.x=Math.PI; f.position.set(i*.5,3.9,-.5);}
  glide.visible=false; playerGroup.add(glide);
@@ -975,8 +1018,11 @@ function rebuildPlayer(){
 
 /* ============ UI ============ */
 function renderChars(){
- $('charRow').innerHTML=HEROES.map((h,i)=>`<button class="charCard ${i===state.active?'active':''}" onclick="switchHero(${i})"><div class="avatar" style="background:${h.bg}">${h.icon}</div><small>${h.elem} • ${i+1}</small><strong>${h.name}</strong><span>${h.title}</span></button>`).join('');
- $('introCards').innerHTML=HEROES.map((h,i)=>`<div class="heroCard"><div style="font-size:28px">${h.icon}</div><div><h4>${h.name} — ${h.title}</h4><p><b>${h.elem}</b> • ${h.desc}<br>Ability: <b>${h.ability}</b> • Speed ${i===2?'★★★':i===0?'★★':'★'} • Range ${h.range}m</p><p style="margin-top:6px;font-size:12px">Press <span class="kbd">${i+1}</span> to switch</p></div></div>`).join('');
+ $('charRow').innerHTML=`<div class="charCard active" style="cursor:default"><div class="avatar" style="background:${HERO.bg}">${HERO.icon}</div><small>Agni • The One Hero</small><strong>${HERO.name}</strong><span>${HERO.title}</span></div>`;
+ $('introCards').innerHTML=
+ `<div class="heroCard"><div style="font-size:28px">🔱</div><div><h4>Bhasm — The Ashen Ascetic</h4><p>Ash-grey skin smeared with sacred ash, long black dreadlocks, a red tilak, burning eyes, a necklace of skulls — and the flaming Trishul of Embers in his hand. One hero. One legend. That is you.</p></div></div>`
+ +`<div class="heroCard"><div style="font-size:28px">🔥</div><div><h4>His Powers</h4><p><b>F</b> — Trishul combo: 3 hits, the 3rd knocks back<br><b>Q</b> — Fire Trident: a burning trishul hurled at your foe (5s cooldown)<br><b>X</b> — Tandava Nova: his special power, a ring of ash-fire (20s cooldown)</p></div></div>`
+ +`<div class="heroCard"><div style="font-size:28px">⚡</div><div><h4>Blaze Storm Reaction</h4><p>Your combo brands an Asura with a glowing <b>Agni aura</b>. Detonate it with the <b>Fire Trident (Q)</b> before it fades — <b>BLAZE STORM</b>, +40 bonus damage.</p></div></div>`;
  updateHUD();
 }
 function updateHUD(){
@@ -988,12 +1034,13 @@ function updateHUD(){
  $('coins').textContent=state.coins; $('level').textContent=state.level; $('score').textContent=state.score;
  $('shardText').textContent=`${state.shards} / 5`;
  $('shardDots').innerHTML=[0,1,2,3,4].map(i=>`<div class="dot ${i<state.shards?'on':''}">💎</div>`).join('');
- let h=HEROES[state.active]; $('activeName').textContent=`${h.name} • ${h.title}`;
- $('abilityText').textContent= `${WEAPONS[state.weapon].icon} ${WEAPONS[state.weapon].name} • `+(state.active===1?"Q: Healing Rain (+35 HP)": state.active===0?"Q: Flame Burst (50 dmg)":"Q: Wind Dash")+" • F: Attack x3 = Combo • Hold Block, tap it as a blow lands = PARRY"+(state.herbs?` • 🌿×${state.herbs} [H]`:'');
+ $('activeName').textContent=`${HERO.name} • ${HERO.title}`;
+ let cdNow=performance.now(), fq=Math.max(0,Math.ceil(((state.fireReadyAt||0)-cdNow)/1000)), sx=Math.max(0,Math.ceil(((state.specReadyAt||0)-cdNow)/1000));
+ $('abilityText').textContent= `${WEAPONS[state.weapon].icon} ${WEAPONS[state.weapon].name} • F: Combo ×3 • Q: Fire Trident ${fq?'⏳ '+fq+'s':'✅ READY'} • X: Tandava Nova ${sx?'⏳ '+sx+'s':'✅ READY'}`+(state.herbs?` • 🌿×${state.herbs} [H]`:'');
  if(playerGroup){let nearest=ZONES[0],bd=1e9; ZONES.forEach(z=>{let d=Math.hypot(z.x-playerGroup.position.x,z.z-playerGroup.position.z); if(d<bd){bd=d;nearest=z}}); $('zoneName').textContent=nearest.name;
    let t=nearestEnemy(24),hint=$('auraHint');
-   if(t&&t.aura) hint.textContent=`${ELEM_ICON[t.aura.elem]} ${t.aura.elem} aura on the Asura — switch hero & strike for a Reaction!`;
-   else if(t) hint.textContent=`Asura nearby (${t.elem} ${ELEM_ICON[t.elem]}) — hit it to apply ${h.icon} ${h.elem} aura`;
+   if(t&&t.aura) hint.textContent=`${ELEM_ICON[t.aura.elem]} ${t.aura.elem} aura burning on the Asura — detonate it with the Fire Trident [Q] for BLAZE STORM!`;
+   else if(t) hint.textContent=`Asura nearby (${t.elem} ${ELEM_ICON[t.elem]}) — strike it with the trishul to brand it with 🔥 Agni aura`;
    else if(boss&&boss.alive&&state.shards<5&&Math.hypot(58-playerGroup.position.x,-46-playerGroup.position.z)<16) hint.textContent='💀 Kaalasura sleeps behind the seal — collect 5 Shards to wake him';
    else hint.textContent='Explore — follow the golden shard beacons ✦';
  }
@@ -1005,7 +1052,7 @@ function updateObjectives(){
   {t:"Collect 5 Divine Shards (light 3 pillars in each region)",done:state.shards>=5,prog:`${state.shards}/5`},
   {t:"Open hidden chests across the world",done:state.chests>=(chests.length||10),prog:`${state.chests}/${chests.length||10}`},
   {t:"Unlock teleport waypoints",done:Object.values(waypointsState).filter(Boolean).length>=ZONES.length,prog:`${Object.values(waypointsState).filter(Boolean).length}/${ZONES.length}`},
-  {t:"Trigger an Elemental Reaction (Blaze Storm / Shock Blast / Mud Trap)",done:state.reactions>=1,prog:state.reactions?state.reactions+" triggered":"Hit → Switch → Hit"},
+  {t:"Trigger BLAZE STORM (brand an Asura with your combo, then detonate it with the Fire Trident Q)",done:state.reactions>=1,prog:state.reactions?state.reactions+" triggered":"Combo → Q"},
   {t:"Defeat Kaalasura at the Final Temple (needs 5 shards)",done:state.bossDefeated,prog:state.bossDefeated?"Done":state.shards>=5?"Seal broken!":"Locked until 5 shards"},
  ];
  $('objectives').innerHTML=objs.map(o=>`<div class="obj ${o.done?'done':''}"><span>${o.done?'✅':'⬜'}</span><span style="flex:1">${o.t}</span><b>${o.prog}</b></div>`).join('');
@@ -1040,7 +1087,7 @@ function damageEnemy(e,dmg){
 function attack(){
  if(!started||!playerGroup||uiLock||state.paused)return;
  if(state.blocking){toast('🛡️ You are blocking — release the shield to attack');return}
- let now=performance.now(), w=WEAPONS[state.weapon], h=HEROES[state.active];
+ let now=performance.now(), w=WEAPONS[state.weapon], h=HERO;
  if(now-state.lastAtkT<w.rate*1000*0.55)return; // previous swing still recovering
  state.comboStep=(now-state.lastAtkT<1100)?(state.comboStep+1)%3:0;
  state.lastAtkT=now;
@@ -1062,19 +1109,60 @@ function attack(){
  }};
  updateHUD();
 }
-function switchHero(i){
- if(state.active===i||!playerGroup)return;
- state.active=i; rebuildPlayer();
- toast(`Switched to ${HEROES[i].icon} ${HEROES[i].name} — ${HEROES[i].title}`);
- let t=nearestEnemy(HEROES[i].range+2.4);
- if(t&&t.aura&&t.aura.elem!==HEROES[i].elem) toast(`${ELEM_ICON[t.aura.elem]} aura is live — strike now with ${HEROES[i].name} for a Reaction!`,1800);
+/* ============ BHASM'S POWERS ============
+   F — Trishul combo (attack()). Q — FIRE TRIDENT: hurls a burning
+   trishul (5s cooldown); if it strikes an Asura branded with his Agni
+   aura, the aura detonates as BLAZE STORM. X — TANDAVA NOVA, his
+   special power (20s cooldown): a ring of ash-fire blasts everything
+   around him, with heavy damage, knockback, stagger and slow. */
+const NOVAS=[];
+function spawnFireTrident(dmg){
+ let dir;
+ if(lockTarget&&lockTarget.alive){ let tp=lockTarget.obj.position; dir=new THREE.Vector3(tp.x-playerGroup.position.x,0.4,tp.z-playerGroup.position.z); }
+ else dir=new THREE.Vector3(Math.sin(playerGroup.rotation.y),0,Math.cos(playerGroup.rotation.y));
+ dir.normalize();
+ let g=new THREE.Group();
+ let shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.9,6),new THREE.MeshStandardMaterial({color:0x6E4520,roughness:.6})); shaft.rotation.x=Math.PI/2; g.add(shaft);
+ let prongMat=new THREE.MeshStandardMaterial({color:0xFFB03A,metalness:.7,roughness:.3,emissive:0xFF5A00,emissiveIntensity:.8});
+ let cp=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.5,6),prongMat); cp.rotation.x=Math.PI/2; cp.position.z=1.15; g.add(cp);
+ [-1,1].forEach(s=>{ let sp2=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.34,6),prongMat); sp2.rotation.x=Math.PI/2; sp2.rotation.z=s*0.4; sp2.position.set(s*0.13,0,1.0); g.add(sp2); });
+ let fl=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.55,7),new THREE.MeshBasicMaterial({color:0xFF8C2E,transparent:true,opacity:.9})); fl.rotation.x=Math.PI/2; fl.position.z=1.3; g.add(fl);
+ if(TEX.glow){ let gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xFF9A3C,transparent:true,opacity:.7,depthWrite:false})); gl.scale.set(2.2,2.2,1); gl.position.z=0.9; g.add(gl); }
+ g.position.copy(playerGroup.position); g.position.y+=2.2;
+ g.lookAt(g.position.clone().add(dir)); scene.add(g);
+ arrows.push({obj:g,vel:dir.multiplyScalar(50),dmg:dmg,life:2.2,fire:true});
+}
+function fireHit(e,dmg){
+ if(!e||!e.alive)return;
+ let now=performance.now();
+ burst(e.obj.position,0xFF7A1A,16); sfx('fire');
+ if(e.aura&&e.aura.elem==='Agni'&&now<e.aura.until){ clearAura(e); state.reactions++; state.score+=50; dmg+=40; reactionFX('BLAZE STORM','Fire Trident detonates the Agni aura • +40 bonus'); sfx('reaction'); if(!REDUCED)shakeT=Math.max(shakeT,0.2); burst(e.obj.position,0xFFD60A,18); }
+ applyHit(e,dmg,0.9);
+}
+function fireTrident(){
+ if(!started||!playerGroup||uiLock||state.paused)return;
+ let now=performance.now();
+ if(now<(state.fireReadyAt||0)){ toast('🔱 Fire Trident recharging — '+Math.ceil((state.fireReadyAt-now)/1000)+'s'); return }
+ state.fireReadyAt=now+5000;
+ if(lockTarget&&lockTarget.alive) playerGroup.rotation.y=Math.atan2(lockTarget.obj.position.x-playerGroup.position.x,lockTarget.obj.position.z-playerGroup.position.z);
+ atkAnimT=0; atkDur=0.4; playerGroup.userData.atkStep=2;
+ spawnFireTrident(55); sfx('fire');
+ burst(playerGroup.position,0xFF7A1A,8);
  updateHUD();
 }
-function useAbility(){
- if(!started)return;
- if(state.active===1){ state.hp=Math.min(state.maxHp,state.hp+35); reactionFX("HEALING RAIN","Meera heals the team +35 HP"); burst(playerGroup.position,0x38BDF8,20); sfx('pickup'); }
- else if(state.active===0){ let t=nearestEnemy(9.5); if(t){damageEnemy(t,50); reactionFX("FLAME BURST","Aarav • 50 Fire Damage"); sfx('reaction')} else toast("Flame Burst — no enemy within 9m") }
- else { let fx=Math.sin(playerGroup.rotation.y),fz=Math.cos(playerGroup.rotation.y); tryMove(fx*7,fz*7,0.016,true); reactionFX("WIND DASH","Vayu dashes forward"); burst(playerGroup.position,0x14B8A6,14); sfx('jump'); }
+function specialPower(){
+ if(!started||!playerGroup||uiLock||state.paused)return;
+ let now=performance.now();
+ if(now<(state.specReadyAt||0)){ toast('🔥 Tandava Nova recharging — '+Math.ceil((state.specReadyAt-now)/1000)+'s'); return }
+ state.specReadyAt=now+20000;
+ sfx('nova'); reactionFX('🔥 TANDAVA NOVA','Special Power • Wrath of the Ashen One');
+ if(!REDUCED)shakeT=Math.max(shakeT,0.45);
+ let p=playerGroup.position;
+ let ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.22,10,40),new THREE.MeshBasicMaterial({color:0xFF8C2E,transparent:true,opacity:.95}));
+ ring.rotation.x=Math.PI/2; ring.position.set(p.x,p.y+1.1,p.z); scene.add(ring); NOVAS.push({mesh:ring,t:0});
+ burst(p,0xFF7A1A,34); burst(p,0xFFD60A,18);
+ enemies.forEach(e=>{ if(!e.alive)return; if(e.isBoss&&state.shards<5)return; let d=Math.hypot(e.obj.position.x-p.x,e.obj.position.z-p.z);
+  if(d<8.5){ damageEnemy(e,90); if(e.alive){ e.staggerUntil=now+900; e.slowUntil=now+2600; if(e.state!=='attack')e.state='chase'; let dx=e.obj.position.x-p.x,dz=e.obj.position.z-p.z,dd=Math.hypot(dx,dz)||1; let nx=e.obj.position.x+dx/dd*2.6,nz=e.obj.position.z+dz/dd*2.6; if(groundHeightAt(nx,nz)<=e.obj.position.y+0.8){ e.obj.position.x=nx; e.obj.position.z=nz; e.obj.position.y=groundHeightAt(nx,nz); } } } });
  updateHUD();
 }
 function jumpGlide(){
@@ -1146,8 +1234,8 @@ function teleport(id){
 }
 function toggleDay(){if(!scene)return; isDay=!isDay; scene.background=new THREE.Color(isDay?0xA9C6D8:0x0D1522); scene.fog.color=new THREE.Color(isDay?0xC2D2D8:0x1B2735); scene.fog.near=isDay?70:45; scene.fog.far=isDay?210:150; scene.userData.sun.intensity=isDay?1.45:0.3; scene.userData.sun.color.setHex(isDay?0xFFE2B0:0x93C5FD); scene.userData.amb.intensity=isDay?0.85:0.5; LAMPS.forEach(l=>{if(l.material&&l.material.emissiveIntensity!==undefined)l.material.emissiveIntensity=isDay?0.15:1.6}); LAMPS_I.forEach(l=>{if(l.glow)l.glow.material.opacity=l.lit?(isDay?0.12:0.6):0}); if(waterMesh)waterMesh.material.color.setHex(isDay?0x7FA8BC:0x16324A); $('clock').textContent=isDay?"☀️ Day":"🌙 Night"; toast(isDay?"☀️ Dawn over Bharatvarsha — the Sarayu sparkles":"🌙 Night falls — Ayodhya's lamps glow along the ghats")}
 function toggleQuest(){let q=$('questPanel'); q.classList.toggle('on')}
-function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Combat:</b> F attacks — press 3× fast for a <b>3-hit combo</b> (3rd hit knocks back) • <b>Block:</b> hold B / right mouse / BLOCK button — tap it <i>just</i> as a blow lands for a <b>PARRY</b>, then strike for a 2.2× <b>Counterattack</b> • <b>Dodge:</b> C (i-frames) • <b>Lock-on:</b> L • <b>Weapons:</b> R cycles Flame Sword 🗡️ / Trishul Spear 🔱 / Gandiva Bow 🏹 (real arrows!) — or take one from the rack by the gate<br><b>People:</b> Walk up and press E to talk — villagers walk, work, chat, flee Asuras and sleep at night. Gold <b>!</b> = a quest. <b>Bag:</b> Tab • <b>Heal:</b> H (Sanjeevani herbs) • <b>Pause / Save / Load:</b> Esc • <b>World Map:</b> M — the full map of Bharatvarsha: all 5 regions, roads, the Sarayu, and every discovered / undiscovered place with real distances<br><b>Climb &amp; Glide:</b> Walk into ANY cliff, temple wall or mountain to climb it — climbing and gliding drain the stamina bar, standing on the ground refills it. Push off a wall with Space to open the peacock glider<br><b>Horse:</b> V whistles for Uchchaihshravas, the divine horse — he gallops to you from anywhere. E to mount, WASD to ride, Shift to gallop (his own stamina), V again to dismount<br><b>World Events:</b> The world lives — a merchant ambushed on the road, a lost traveller to guide home, Asuras attacking the Ancient Villages, and a Moon Shrine that appears only at night. Watch the Quest panel and the blue minimap marker; every event pays a real reward<br><b>Temple Puzzles:</b> Ayodhya &amp; Snow pillars wake only in the carved order (☀️→🌙→⭐ / ⭐→🌙→☀️ — clue stones stand nearby) • Rotate the Jungle Temple's 3 mirrors to guide the sun-beam into its eye • Push the Desert Fort's 3 guardian statues onto their golden pads. Solved puzzles grind open secret doors with treasure behind them<br><b>Kaalasura:</b> Three phases — Phase II summons minions and sets the arena ablaze, Phase III rains fireballs. His attacks are telegraphed (watch the raised arm and the red ring); after each earth-slam his glowing CORE is exposed for 4 seconds — strike it for 1.8× damage<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
-function victory(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<div style="font-size:52px">🏆</div><h2 style="font-family:Marcellus,serif;font-size:36px;margin:6px 0">Kaalasura Defeated!</h2><p style="line-height:1.6;color:#444">The 5 Divine Shards shine again over Ayodhya. Bharatvarsha is safe — thanks to Aarav, Meera & Vayu.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0"><div style="background:#FFF7ED;border-radius:14px;padding:12px"><b>${state.score}</b><br><small>Score</small></div><div style="background:#ECFDF5;border-radius:14px;padding:12px"><b>${state.chests}/${chests.length}</b><br><small>Chests</small></div><div style="background:#EFF6FF;border-radius:14px;padding:12px"><b>${state.reactions}</b><br><small>Reactions</small></div></div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="width:100%">Keep Exploring the World</button><button onclick="resetGame()" class="actionBtn light" style="width:100%;margin-top:8px">Play Again</button>`; reactionFX("VICTORY","Kaalasura Defeated")}
+function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F (or click / tap) • <b>Fire Trident:</b> Q • <b>Special Power:</b> X • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Your powers:</b> <b>Q</b> = Fire Trident — a burning trishul hurled at your foe (5s cooldown) • <b>X</b> = Tandava Nova — Bhasm's special power, an ash-fire blast that hits everything around him (20s cooldown). Brand an Asura with your combo's Agni aura, then detonate it with Q for <b>BLAZE STORM</b><br><b>Phone:</b> joystick moves, drag looks, tap = attack, press &amp; hold = Fire Trident, two-finger tap = Tandava Nova, tap the gold prompt to interact — no buttons on screen while you play<br><b>Combat:</b> F attacks — press 3× fast for a <b>3-hit combo</b> (3rd hit knocks back) • <b>Block:</b> hold B / right mouse — tap it <i>just</i> as a blow lands for a <b>PARRY</b>, then strike for a 2.2× <b>Counterattack</b> • <b>Dodge:</b> C (i-frames) • <b>Lock-on:</b> L • <b>Weapons:</b> R cycles Flame Sword 🗡️ / Trishul Spear 🔱 / Gandiva Bow 🏹 (real arrows!) — or take one from the rack by the gate<br><b>People:</b> Walk up and press E to talk — villagers walk, work, chat, flee Asuras and sleep at night. Gold <b>!</b> = a quest. <b>Bag:</b> Tab • <b>Heal:</b> H (Sanjeevani herbs) • <b>Pause / Save / Load:</b> Esc • <b>World Map:</b> M — the full map of Bharatvarsha: all 5 regions, roads, the Sarayu, and every discovered / undiscovered place with real distances<br><b>Climb &amp; Glide:</b> Walk into ANY cliff, temple wall or mountain to climb it — climbing and gliding drain the stamina bar, standing on the ground refills it. Push off a wall with Space to open the peacock glider<br><b>Horse:</b> V whistles for Uchchaihshravas, the divine horse — he gallops to you from anywhere. E to mount, WASD to ride, Shift to gallop (his own stamina), V again to dismount<br><b>World Events:</b> The world lives — a merchant ambushed on the road, a lost traveller to guide home, Asuras attacking the Ancient Villages, and a Moon Shrine that appears only at night. Watch the Quest panel and the blue minimap marker; every event pays a real reward<br><b>Temple Puzzles:</b> Ayodhya &amp; Snow pillars wake only in the carved order (☀️→🌙→⭐ / ⭐→🌙→☀️ — clue stones stand nearby) • Rotate the Jungle Temple's 3 mirrors to guide the sun-beam into its eye • Push the Desert Fort's 3 guardian statues onto their golden pads. Solved puzzles grind open secret doors with treasure behind them<br><b>Kaalasura:</b> Three phases — Phase II summons minions and sets the arena ablaze, Phase III rains fireballs. His attacks are telegraphed (watch the raised arm and the red ring); after each earth-slam his glowing CORE is exposed for 4 seconds — strike it for 1.8× damage<br><b>Reactions:</b> Hit an Asura with your trident combo (it glows with the Agni aura), then detonate the aura with the Fire Trident (Q) within 4.5s for BLAZE STORM.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, brand it with your combo, then detonate the aura with the Fire Trident (Q) for BLAZE STORM 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
+function victory(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<div style="font-size:52px">🏆</div><h2 style="font-family:Marcellus,serif;font-size:36px;margin:6px 0">Kaalasura Defeated!</h2><p style="line-height:1.6;color:#444">The 5 Divine Shards shine again over Ayodhya. Bharatvarsha is safe — thanks to Bhasm, the Ashen Ascetic.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0"><div style="background:#FFF7ED;border-radius:14px;padding:12px"><b>${state.score}</b><br><small>Score</small></div><div style="background:#ECFDF5;border-radius:14px;padding:12px"><b>${state.chests}/${chests.length}</b><br><small>Chests</small></div><div style="background:#EFF6FF;border-radius:14px;padding:12px"><b>${state.reactions}</b><br><small>Reactions</small></div></div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="width:100%">Keep Exploring the World</button><button onclick="resetGame()" class="actionBtn light" style="width:100%;margin-top:8px">Play Again</button>`; reactionFX("VICTORY","Kaalasura Defeated")}
 function resetGame(){location.reload()}
 function showBootError(){
  $('overlay').style.display='flex';
@@ -1166,7 +1254,7 @@ const CINE=[
  {dur:5,p0:[-34,7,64],p1:[-8,4.5,50],l:[0,1,40],cap:'And the greatest shone over Ayodhya, on the sacred Sarayu.'},
  {dur:5.5,p0:[30,17,46],p1:[11,9.5,31],l:[0,9,6],cap:'Until the Asuras came — and the Great Bell fell silent.'},
  {dur:4.5,p0:[7,3.6,37],p1:[2,2.8,33.6],l:[0,2.6,30],cap:'One warrior still stands watch over the kingdom.'},
- {dur:4,p0:[0.9,2.8,32.2],p1:[0.4,2.72,31.1],l:[0,2.62,30],cap:'Aarav. Sworn to the temple. Unafraid of the dark.'},
+ {dur:4,p0:[0.9,2.8,32.2],p1:[0.4,2.72,31.1],l:[0,2.62,30],cap:'Bhasm. The Ashen Ascetic. Unafraid of the dark.'},
  {dur:4.5,p0:[2,4.5,40],p1:[6,6,30],l:[58,16,-62],cap:'But in the north… something ancient has begun to wake.',fx:'omen'},
  {dur:4.2,p0:[24,14,40],p1:[14,10,34],l:[0,9,6],cap:'',title:true},
 ];
@@ -1626,9 +1714,20 @@ function buildWeaponMesh(){
   let gd=part(new THREE.Mesh(new THREE.BoxGeometry(0.3,0.06,0.1),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.8,roughness:.3}))); gd.position.y=0.08;
   let bl=part(new THREE.Mesh(new THREE.BoxGeometry(0.09,1.25,0.03),new THREE.MeshStandardMaterial({color:0xE8EDF2,metalness:.85,roughness:.22,emissive:0xFF5C00,emissiveIntensity:.18}))); bl.position.y=0.75;
  } else if(w==='spear'){
-  let sh=part(new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.5,6),mat(0x7C4A21))); sh.position.y=0.7;
-  let tp=part(new THREE.Mesh(new THREE.ConeGeometry(0.1,0.5,6),new THREE.MeshStandardMaterial({color:0xFFD60A,metalness:.8,roughness:.25}))); tp.position.y=2.15;
-  let tp2=part(new THREE.Mesh(new THREE.ConeGeometry(0.07,0.34,6),new THREE.MeshStandardMaterial({color:0xE8EDF2,metalness:.8,roughness:.25}))); tp2.rotation.x=Math.PI; tp2.position.y=-1.2;
+  // THE TRISHUL OF EMBERS — Bhasm's tall flaming trident: dark shaft, a
+  // skull where the three bronze prongs bloom, living flame on the centre
+  // prong, and an ember skull burning at the butt (as in the reference).
+  let sh=part(new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.05,3.6,7),new THREE.MeshStandardMaterial({color:0x6E4520,roughness:.6,metalness:.2}))); sh.position.y=0.9;
+  let sk=part(new THREE.Mesh(new THREE.SphereGeometry(0.13,8,8),new THREE.MeshStandardMaterial({color:0xE3D7BE,roughness:.8}))); sk.position.y=2.62; sk.scale.y=1.15;
+  [-0.05,0.05].forEach(ex=>{ let eye=part(new THREE.Mesh(new THREE.SphereGeometry(0.028,6,6),mat(0x140B06))); eye.position.set(ex,2.66,0.115); });
+  let bar2=part(new THREE.Mesh(new THREE.BoxGeometry(0.62,0.07,0.07),new THREE.MeshStandardMaterial({color:0xB08A2E,metalness:.85,roughness:.3}))); bar2.position.y=2.78;
+  let prongMat=new THREE.MeshStandardMaterial({color:0xD9A441,metalness:.85,roughness:.28,emissive:0x7A3800,emissiveIntensity:.35});
+  let cp=part(new THREE.Mesh(new THREE.ConeGeometry(0.085,0.72,6),prongMat)); cp.position.y=3.2;
+  [-1,1].forEach(s=>{ let sp2=part(new THREE.Mesh(new THREE.ConeGeometry(0.07,0.55,6),prongMat)); sp2.position.set(s*0.24,3.02,0); sp2.rotation.z=-s*0.42; });
+  let fl=part(new THREE.Mesh(new THREE.ConeGeometry(0.13,0.5,7),new THREE.MeshBasicMaterial({color:0xFF8C2E,transparent:true,opacity:.9}))); fl.position.y=3.62; if(playerGroup)playerGroup.userData.flameCone=fl;
+  if(TEX.glow){ let gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xFF9A3C,transparent:true,opacity:.55,depthWrite:false})); gl.scale.set(1.7,1.7,1); gl.position.y=3.45; m.add(gl); if(playerGroup)playerGroup.userData.flameGlow=gl; }
+  let bk=part(new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),new THREE.MeshStandardMaterial({color:0xE3D7BE,roughness:.8,emissive:0xFF5A00,emissiveIntensity:.5}))); bk.position.y=-0.95;
+  let bt=part(new THREE.Mesh(new THREE.ConeGeometry(0.06,0.3,6),new THREE.MeshStandardMaterial({color:0x8A8F96,metalness:.8,roughness:.3}))); bt.rotation.x=Math.PI; bt.position.y=-1.2;
  } else {
   let arc=part(new THREE.Mesh(new THREE.TorusGeometry(0.85,0.05,6,14,Math.PI),mat(0x8A5A2B))); arc.rotation.z=Math.PI/2; arc.position.y=0.55;
   let str=part(new THREE.Mesh(new THREE.BoxGeometry(0.02,1.7,0.02),mat(0xE5E7EB))); str.position.y=0.55;
@@ -1662,7 +1761,7 @@ function applyHit(e,dmg,kb){
  // Kaalasura's WEAK POINT: after each earth-slam his core hangs exposed — core strikes bite deep
  if(e.isBoss&&now<(e.coreExposedUntil||0)){ dmg=Math.round(dmg*1.8); reactionFX('💠 WEAK POINT!','Core strike • 1.8× damage'); burst(e.obj.position,0xFF7744,12); sfx('reaction'); }
  // Elemental reaction / aura — hero element is applied by the hit itself
- let h=HEROES[state.active],reacted=false;
+ let h=HERO,reacted=false;
  if(e.aura&&e.aura.elem!==h.elem&&now<e.aura.until){
   let r=REACTIONS[comboKey(e.aura.elem,h.elem)];
   if(r){ dmg+=r.dmg; if(r.slow)e.slowUntil=now+r.slow; clearAura(e); state.reactions++; state.score+=50; reactionFX(r.name,'Elemental Reaction • +'+r.dmg+' Bonus Damage'); sfx('reaction'); if(!REDUCED)shakeT=Math.max(shakeT,0.22); burst(e.obj.position,0xFFD60A,20); reacted=true; }
@@ -1821,11 +1920,12 @@ function updateCombatFx(dt){
   if(sh){ let tz=state.blocking?0.62:0.18; sh.position.z+=(tz-sh.position.z)*Math.min(1,dt*10); }
  }
  for(let i=arrows.length-1;i>=0;i--){
-  let a=arrows[i]; a.life-=dt; a.obj.position.addScaledVector(a.vel,dt); a.vel.y-=5*dt; a.obj.lookAt(a.obj.position.clone().add(a.vel));
+  let a=arrows[i]; a.life-=dt; a.obj.position.addScaledVector(a.vel,dt); if(!a.fire)a.vel.y-=5*dt; a.obj.lookAt(a.obj.position.clone().add(a.vel));
+  if(a.fire&&frame%2===0)burst(new THREE.Vector3(a.obj.position.x,a.obj.position.y-2,a.obj.position.z),0xFF8C2E,1);
   let hit=false;
   enemies.forEach(e=>{ if(hit||!e.alive)return; if(e.isBoss&&state.shards<5)return;
-   if(Math.hypot(e.obj.position.x-a.obj.position.x,e.obj.position.z-a.obj.position.z)<1.7&&Math.abs(e.obj.position.y+2-a.obj.position.y)<3){ hit=true; if(applyHit(e,a.dmg,0.4))sfx('hit'); } });
-  if(hit||a.life<=0||a.obj.position.y<groundHeightAt(a.obj.position.x,a.obj.position.z)){ scene.remove(a.obj); arrows.splice(i,1); }
+   if(Math.hypot(e.obj.position.x-a.obj.position.x,e.obj.position.z-a.obj.position.z)<1.7&&Math.abs(e.obj.position.y+2-a.obj.position.y)<3){ hit=true; if(a.fire)fireHit(e,a.dmg); else if(applyHit(e,a.dmg,0.4))sfx('hit'); } });
+  if(hit||a.life<=0||a.obj.position.y<groundHeightAt(a.obj.position.x,a.obj.position.z)){ if(a.fire)burst(new THREE.Vector3(a.obj.position.x,a.obj.position.y-2,a.obj.position.z),0xFF7A1A,8); scene.remove(a.obj); arrows.splice(i,1); }
  }
  // Kaalasura's fireballs (Phase III) — dodge, block, or burn
  for(let i=FBALLS.length-1;i>=0;i--){ let f=FBALLS[i]; f.life-=dt; f.obj.position.addScaledVector(f.vel,dt);
@@ -1833,6 +1933,9 @@ function updateCombatFx(dt){
   if(dP<1.7&&Math.abs(f.obj.position.y-(playerGroup.position.y+1.4))<2.6){ hurtPlayer(11,boss); burst(f.obj.position,0xFF6B33,10); scene.remove(f.obj); FBALLS.splice(i,1); continue }
   if(f.life<=0||f.obj.position.y<groundHeightAt(f.obj.position.x,f.obj.position.z)+0.2){ burst(f.obj.position,0xFF6B33,6); scene.remove(f.obj); FBALLS.splice(i,1); } }
  if(scene&&scene.userData.arenaFlames)scene.userData.arenaFlames.forEach((fl,i)=>{ fl.scale.y=1+Math.sin(state.time*11+i*2.1)*0.28; fl.scale.x=fl.scale.z=1+Math.sin(state.time*9+i)*0.12; });
+ // Tandava Nova rings expand & fade; the trishul's flame breathes
+ for(let i=NOVAS.length-1;i>=0;i--){ let nv=NOVAS[i]; nv.t+=dt; let k=nv.t/0.65; if(k>=1){ scene.remove(nv.mesh); NOVAS.splice(i,1); } else { let s=1+k*8.2; nv.mesh.scale.set(s,s,1); nv.mesh.material.opacity=0.95*(1-k); } }
+ if(playerGroup&&playerGroup.userData.flameCone){ let f=playerGroup.userData.flameCone, fs=1+Math.sin(state.time*13)*0.16+Math.sin(state.time*29)*0.07; f.scale.set(fs,fs,fs); if(playerGroup.userData.flameGlow)playerGroup.userData.flameGlow.material.opacity=0.45+Math.sin(state.time*11)*0.14; }
  if(lockTarget&&(!lockTarget.alive||!playerGroup||Math.hypot(lockTarget.obj.position.x-playerGroup.position.x,lockTarget.obj.position.z-playerGroup.position.z)>36))lockTarget=null;
  if(scene&&!scene.userData.lockRing){ let r=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.07,8,24),new THREE.MeshBasicMaterial({color:0xFFD60A})); r.rotation.x=Math.PI/2; r.visible=false; scene.add(r); scene.userData.lockRing=r; }
  if(scene&&scene.userData.lockRing){ let ring=scene.userData.lockRing;
@@ -2221,7 +2324,7 @@ function animate(){
  else if(!started){
    let t=state.time*0.07; camera.position.set(Math.sin(t)*58,21,14+Math.cos(t)*58); camera.lookAt(0,4,12);
  } else if(playerGroup){
-   let h=HEROES[state.active];
+   let h=HERO;
    climbing=false;
    let mx=((keys.d?1:0)-(keys.a?1:0))+joy.x, mz=((keys.s?1:0)-(keys.w?1:0))+joy.y;
    if(uiLock){mx=0;mz=0}
@@ -2328,8 +2431,8 @@ window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();
  if(k==='w'||k==='arrowup')keys.w=true; if(k==='s'||k==='arrowdown')keys.s=true; if(k==='a'||k==='arrowleft')keys.a=true; if(k==='d'||k==='arrowright')keys.d=true; if(k==='shift')keys.shift=true;
  if(k==='b')blockStart();
  if(k===' ') {e.preventDefault(); if(started)jumpGlide()}
- if(k==='f')attack(); if(k==='q')useAbility(); if(k==='e')interact(); if(k==='c')doDodge(); if(k==='l')toggleLock(); if(k==='r')cycleWeapon(); if(k==='h')useHerb(); if(k==='v')horseButton();
- if(k==='1')switchHero(0); if(k==='2')switchHero(1); if(k==='3')switchHero(2);});
+ if(k==='f')attack(); if(k==='q')fireTrident(); if(k==='x')specialPower(); if(k==='e')interact(); if(k==='c')doDodge(); if(k==='l')toggleLock(); if(k==='r')cycleWeapon(); if(k==='h')useHerb(); if(k==='v')horseButton();
+});
 window.addEventListener('keyup',e=>{let k=e.key.toLowerCase(); if(k==='w'||k==='arrowup')keys.w=false; if(k==='s'||k==='arrowdown')keys.s=false; if(k==='a'||k==='arrowleft')keys.a=false; if(k==='d'||k==='arrowright')keys.d=false; if(k==='shift')keys.shift=false; if(k==='b')blockEnd();});
 /* touch joystick */
 (function(){

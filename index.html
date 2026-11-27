@@ -68,6 +68,13 @@ body.touch #joyBase.on{display:block}
 #cineTitle small{display:block;font-size:clamp(13px,2.4vw,22px);letter-spacing:.5em;color:#FFF3C4;margin-top:10px}
 #skipBtn{position:fixed;top:calc(11vh + 12px);right:14px;z-index:60;background:rgba(18,16,12,.85);color:#FFE9A8;border:1px solid #C9A227;border-radius:999px;padding:9px 16px;font-weight:800}
 #cineFlash{position:fixed;inset:0;background:#FFF7E0;opacity:0;pointer-events:none;transition:opacity .45s;z-index:57}
+#worldMap{position:fixed;inset:0;z-index:56;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(6,10,8,.84)}
+#worldMap.on{display:flex}
+.mapCard{background:#FFF8E7;border-radius:22px;padding:18px;max-width:920px;width:100%;max-height:92dvh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#mapCanvas{width:min(472px,86vw);height:auto;border-radius:14px;border:2px solid #C9A227;background:#20301C}
+.mapPoi{display:flex;gap:10px;align-items:center;padding:8px 4px;border-top:1px dashed #DDD;font-size:13px}
+.mapPoi.locked{opacity:.55}
+.mapPoiIcon{font-size:19px}
 @media(max-width:820px){#prompt{bottom:296px;font-size:13px;padding:9px 13px}.quest{display:none!important}.hud{max-width:250px;left:8px;bottom:8px}.charCard{width:76px;padding:6px}.charCard span{display:none}.charCard strong{font-size:12px}.modalCard{padding:18px}.grid3{grid-template-columns:1fr}.grid3 .heroCard{display:flex;gap:10px;align-items:flex-start}.controls{bottom:158px;right:8px}.controls .btnRow{max-width:196px}.controls .btnRow:last-of-type{display:none}.controls>div:last-child{display:none}#minimap{display:none}.topbar{flex-wrap:wrap}.pill{font-size:11px;padding:5px 7px}.dot{width:14px;height:14px;font-size:9px}.actionBtn{padding:9px 11px;font-size:12px}#reaction{font-size:30px}#toast{top:104px}}
 </style>
 </head>
@@ -151,6 +158,7 @@ body.touch #joyBase.on{display:block}
     <button class="actionBtn light" onclick="toggleLock()">🎯 LOCK [L]</button>
     <button class="actionBtn light" onclick="cycleWeapon()">🔱 WEAPON [R]</button>
     <button class="actionBtn light" onclick="showBag()">🎒 BAG [Tab]</button>
+    <button class="actionBtn light" onclick="toggleWorldMap()">🗺️ MAP [M]</button>
     <button class="actionBtn light" onclick="togglePause()">⏸️ PAUSE [Esc]</button>
     <button class="actionBtn light" onclick="showHelp()">⌨️ Controls</button>
     <button class="actionBtn light" onclick="resetGame()">↺ Restart</button>
@@ -171,11 +179,30 @@ body.touch #joyBase.on{display:block}
     <div class="grid3" id="introCards"></div>
     <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px" class="grid3">
       <div style="background:#12100C;color:white;border-radius:18px;padding:16px"><b style="font-family:Marcellus,serif;font-size:18px">How to play in 60 seconds</b><p style="color:#DDD;font-size:13px;line-height:1.7">Move with <span class="kbd">W A S D</span> (or the joystick on phone), drag to look around. Press <span class="kbd">1 2 3</span> to switch heroes mid-fight — hit an enemy, switch, hit again to trigger an <b>Elemental Reaction</b>. Follow the glowing shard beacons, open chests, activate waypoints, light each temple's 3 pillars, then face Kaalasura.</p></div>
-      <div style="background:#FFF;border:1px solid #EEE2BE;border-radius:18px;padding:16px"><b>Explore like Genshin</b><ul style="font-size:13px;line-height:1.7;color:#555;padding-left:18px;margin:6px 0"><li>🪶 Glide from the snow peak with the peacock-feather glider</li><li>🧗 Climb temple pillars, fort walls &amp; palace roofs</li><li>🎁 10 hidden chests • 🌀 Teleport waypoints</li><li>🧩 3-pillar puzzles reveal every shard</li></ul></div>
+      <div style="background:#FFF;border:1px solid #EEE2BE;border-radius:18px;padding:16px"><b>Explore like Genshin</b><ul style="font-size:13px;line-height:1.7;color:#555;padding-left:18px;margin:6px 0"><li>🪶 Glide from the snow peak with the peacock-feather glider</li><li>🧗 Climb temple pillars, fort walls &amp; palace roofs</li><li>🎁 10 hidden chests • 🌀 Teleport waypoints</li><li>🗺️ Press <b>M</b> for the world map — 5 regions, roads, the Sarayu, discovered &amp; undiscovered places</li><li>🧩 3-pillar puzzles reveal every shard</li></ul></div>
     </div>
     <button class="enterBtn" onclick="startGame()">▶ &nbsp; START THE QUEST</button>
     <p style="text-align:center;font-size:12px;color:#888">Best on desktop for WASD + mouse • Full touch controls on phone • The 3D world is already moving behind this card</p>
   </div>
+</div>
+
+<!-- WORLD MAP -->
+<div id="worldMap">
+ <div class="mapCard">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+   <div><div style="font-family:Marcellus,serif;font-size:24px">🗺️ The World of Bharatvarsha</div>
+   <p style="margin:4px 0 0;font-size:12.5px;color:#555;line-height:1.55">Five regions joined by road, river and mountain pass — about <b>5.9 km</b> across. Gold markers are places you have <b>discovered</b>; grey ❔ marks still sleep in the fog of the unknown. Walk to a place to reveal it on the map.</p></div>
+   <button onclick="toggleWorldMap(false)" style="border:0;background:#12100C;color:#FFE9A8;border-radius:50%;width:32px;height:32px;min-height:32px;font-weight:900;flex:none">✕</button>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">
+   <canvas id="mapCanvas" width="472" height="472"></canvas>
+   <div style="flex:1;min-width:230px">
+    <div style="font-size:11px;font-weight:900;letter-spacing:.08em">PLACES OF BHARATVARSHA</div>
+    <div id="mapList"></div>
+    <p style="font-size:11.5px;color:#777;line-height:1.55;margin:10px 0 0">▲ = you, facing the way you walk. The Sarayu flows east–west below Ayodhya; the Ancient Villages lie south across the wooden bridge, and the Divine Realms crown the northern mesa.</p>
+   </div>
+  </div>
+ </div>
 </div>
 
 <!-- VICTORY / HELP -->
@@ -256,10 +283,54 @@ const SOLIDS=[];
 function addSolid(x,z,hw,hd,top){let s={x,z,hw,hd,top};SOLIDS.push(s);return s}
 function coneH(x,z,cx,cz,r,h){let d=Math.hypot(x-cx,z-cz);return d>=r?0:h*(1-d/r)}
 function mesaH(x,z,cx,cz,rIn,rOut,h){let d=Math.hypot(x-cx,z-cz);return d<=rIn?h:d>=rOut?0:h*(1-(d-rIn)/(rOut-rIn))}
+/* ============ WORLD TERRAIN — the full map's real geography ============
+   One heightfield drives BOTH the visible terrain mesh and collision
+   (groundHeightAt), so what you see is exactly what you walk on:
+   rolling plains, a carved Sarayu river valley with banks, mountain
+   foothills and border ranges, an island shoreline — while the built
+   places (city, villages, temples, fort) sit on believable flat ground. */
+function smoothstep(a,b,v){let t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
+const FLATZONES=[[0,16,30],[-68,52,17],[68,56,19],[58,-62,13],[0,88,26],[-50,-46,8],[0,-52,7]];
+const RIDGES=[[-30,-84,17,8],[32,-86,19,9],[-96,-28,20,10],[96,-24,19,8],[88,14,16,7],[-92,8,18,9],[44,100,20,7],[-44,104,18,6],[104,60,16,6],[-104,64,16,6]];
+const ROADS=[[[0,24],[0,58]],[[0,58],[0,76]],[[-6,30],[-30,40],[-52,46],[-62,50]],[[6,30],[30,40],[52,46],[62,50]],[[-8,8],[-30,-20],[-48,-44],[-56,-56]],[[8,6],[30,-24],[46,-46],[54,-56]],[[0,-16],[0,-50]],[[-16,64],[-40,50],[-58,48]]];
+function segDist(px,pz,ax,az,bx,bz){let dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz||1;let t=clamp(((px-ax)*dx+(pz-az)*dz)/L,0,1);return Math.hypot(px-(ax+dx*t),pz-(az+dz*t))}
+function roadDist(x,z){let best=1e9;for(let r of ROADS)for(let i=0;i<r.length-1;i++)best=Math.min(best,segDist(x,z,r[i][0],r[i][1],r[i+1][0],r[i+1][1]));return best}
+function terrainBase(x,z){
+ let m=1;
+ for(let f of FLATZONES){let d=Math.hypot(x-f[0],z-f[1]); m*=smoothstep(f[2],f[2]+16,d)}
+ let g=(Math.sin(x*0.055+1.3)*Math.cos(z*0.05)*0.55+Math.sin(x*0.13)*Math.sin(z*0.11+0.7)*0.3+Math.sin((x+z)*0.021)*0.5)*m;
+ let rd=Math.abs(z-47);
+ g-=2.3*(1-smoothstep(4.5,10.5,rd))*(1-smoothstep(58,72,Math.abs(x)));
+ g-=smoothstep(104,117,Math.hypot(x,z))*9;
+ return g;
+}
+function terrainVisualH(x,z){
+ let g=Math.max(terrainBase(x,z),coneH(x,z,-62,-62,44,5));
+ for(let i=0;i<RIDGES.length;i++){let R=RIDGES[i];let c=coneH(x,z,R[0],R[1],R[2],R[3]);if(c>g)g=c}
+ return g;
+}
 function groundHeightAt(x,z){
- let g=Math.max(coneH(x,z,-62,-62,26,18),coneH(x,z,-48,-48,9,8),mesaH(x,z,0,-82,15,30,9));
+ let g=Math.max(terrainVisualH(x,z),coneH(x,z,-62,-62,26,18),coneH(x,z,-48,-48,9,8),mesaH(x,z,0,-82,15,30,9));
  for(let s of SOLIDS){if(s.off)continue; if(Math.abs(x-s.x)<=s.hw&&Math.abs(z-s.z)<=s.hd&&s.top>g)g=s.top}
  return g;
+}
+/* Biome tinting shared by the 3D terrain and the world map: grass plains,
+   dark forest floor, desert sand, packed-earth city ground, dirt roads,
+   sandy banks, exposed rock on steep slopes, snow up high. */
+function terrainColor(x,z,h,grad,forMap){
+ if(forMap&&h<-0.55)return[0.22,0.46,0.66];
+ let n=0.9+0.14*Math.sin(x*0.35+z*0.21)*Math.sin(x*0.13-z*0.29);
+ let r=0.92*n,gc=1.0*n,b=0.88*n;
+ let jd=Math.hypot(x+68,z-52); if(jd<32){let k=(1-jd/32)*0.6; r=lerp(r,0.5,k); gc=lerp(gc,0.72,k); b=lerp(b,0.45,k)}
+ let dd=Math.hypot(x-68,z-52); if(dd<30){let k=(1-dd/30)*0.55; r=lerp(r,1.06,k); gc=lerp(gc,0.92,k); b=lerp(b,0.66,k)}
+ let cd=Math.hypot(x,z-16); if(cd<21){let k=(1-cd/21)*0.55; r=lerp(r,0.99,k); gc=lerp(gc,0.9,k); b=lerp(b,0.7,k)}
+ let vd=Math.hypot(x,z-88); if(vd<15){let k=(1-vd/15)*0.4; r=lerp(r,0.95,k); gc=lerp(gc,0.85,k); b=lerp(b,0.62,k)}
+ let rd2=roadDist(x,z); if(rd2<4){let k=rd2<2.2?0.75:0.75*(1-(rd2-2.2)/1.8); r=lerp(r,0.78,k); gc=lerp(gc,0.66,k); b=lerp(b,0.5,k)}
+ if(h<0.15&&h>=-0.55){r=lerp(r,1.03,0.5); gc=lerp(gc,0.95,0.5); b=lerp(b,0.72,0.5)}
+ if(h<-0.55){r=0.78;gc=0.72;b=0.55}
+ let rk=clamp((grad-0.5)/0.85,0,1); if(rk>0){r=lerp(r,0.6,rk); gc=lerp(gc,0.56,rk); b=lerp(b,0.5,rk)}
+ if(h>8.5){let k=clamp((h-8.5)/3,0,1); r=lerp(r,1.06,k); gc=lerp(gc,1.08,k); b=lerp(b,1.1,k)}
+ return[r,gc,b];
 }
 
 /* ============ three setup ============ */
@@ -311,9 +382,20 @@ function initRealTextures(){
   for(let i=0;i<8;i++){let x=Math.random()*w;let gr=g.createLinearGradient(x,0,x+14,0);gr.addColorStop(0,'rgba(120,96,60,0)');gr.addColorStop(.5,'rgba(120,96,60,.10)');gr.addColorStop(1,'rgba(120,96,60,0)');g.fillStyle=gr;g.fillRect(x,Math.random()*h*.4,14,h)}
   g.fillStyle='rgba(110,88,55,.14)';g.fillRect(0,h-16,w,16)},1,1);
  TEX.cloth=makeTex(64,64,(g,w,h)=>{g.fillStyle='#F2EDE4';g.fillRect(0,0,w,h);g.fillStyle='rgba(90,80,60,.16)';for(let y=0;y<h;y+=3)g.fillRect(0,y,w,1);for(let x=0;x<w;x+=3)g.fillRect(x,0,1,h)},3,3);
+ TEX.rock=makeTex(256,256,(g,w,h)=>{g.fillStyle='#8B7E6B';g.fillRect(0,0,w,h);
+  let y=0; while(y<h){let bh=14+Math.random()*22; let v=Math.random()*0.16-0.08; g.fillStyle='rgba('+(120+v*300|0)+','+(104+v*280|0)+','+(84+v*240|0)+',.55)'; g.fillRect(0,y,w,bh); g.fillStyle='rgba(52,44,34,.5)'; g.fillRect(0,y+bh-2,w,2); y+=bh}
+  for(let i=0;i<4200;i++){let v=Math.random(); g.fillStyle='rgba('+(70+v*110|0)+','+(62+v*95|0)+','+(48+v*75|0)+','+(0.05+Math.random()*0.14)+')'; g.fillRect(Math.random()*w,Math.random()*h,2.6,2.2)}
+  g.strokeStyle='rgba(38,32,24,.65)'; for(let i=0;i<13;i++){g.lineWidth=0.8+Math.random()*1.3; g.beginPath(); let x=Math.random()*w,yy=Math.random()*h; g.moveTo(x,yy); for(let j=0;j<6;j++){x+=Math.random()*36-18; yy+=Math.random()*30-8; g.lineTo(x,yy)} g.stroke()}
+  for(let i=0;i<9;i++){let x=Math.random()*w; let gr=g.createLinearGradient(x,0,x+10,0); gr.addColorStop(0,'rgba(50,44,34,0)'); gr.addColorStop(.5,'rgba(50,44,34,.16)'); gr.addColorStop(1,'rgba(50,44,34,0)'); g.fillStyle=gr; g.fillRect(x,Math.random()*h*.5,10,h)}
+  for(let i=0;i<16;i++){let x=Math.random()*w,yy=h*0.45+Math.random()*h*0.55; let gr=g.createRadialGradient(x,yy,1,x,yy,8+Math.random()*16); gr.addColorStop(0,'rgba(74,102,44,.5)'); gr.addColorStop(1,'rgba(74,102,44,0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,yy,26,0,7); g.fill()}
+  for(let i=0;i<22;i++){g.fillStyle='rgba('+(185+Math.random()*40|0)+','+(165+Math.random()*30|0)+','+(110+Math.random()*40|0)+','+(0.25+Math.random()*0.3)+')'; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,1.5+Math.random()*3.5,0,7); g.fill()}
+ },3,3);
+ TEX.dirt=makeTex(128,128,(g,w,h)=>{g.fillStyle='#8A6F4D';g.fillRect(0,0,w,h); for(let i=0;i<2400;i++){let v=Math.random(); g.fillStyle='rgba('+(100+v*90|0)+','+(78+v*70|0)+','+(48+v*44|0)+','+(0.08+Math.random()*0.14)+')'; g.fillRect(Math.random()*w,Math.random()*h,2.4,2)} for(let i=0;i<130;i++){g.fillStyle='rgba(160,148,128,.5)'; g.fillRect(Math.random()*w,Math.random()*h,2,1.6)}},6,6);
  TEX.glow=(()=>{let cv=document.createElement('canvas');cv.width=cv.height=128;let g=cv.getContext('2d');let gr=g.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(255,225,160,1)');gr.addColorStop(0.35,'rgba(255,190,90,.45)');gr.addColorStop(1,'rgba(255,180,80,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(cv)})();
 }
 function tMat(tex,c,rough){return new THREE.MeshStandardMaterial({map:tex,color:c||0xffffff,roughness:rough==null?.85:rough,metalness:0})}
+/* Real rock: layered strata, cracks, weather streaks, moss & lichen (TEX.rock), with bump so light rakes across the surface */
+function rockMat(tint){return new THREE.MeshStandardMaterial({map:TEX.rock,bumpMap:TEX.rock,bumpScale:0.35,color:tint||0xffffff,roughness:.97,metalness:0})}
 function tBox(x,y,z,w,h,d,tex,c,parent,solid){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),tMat(tex,c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);if(solid)addSolid(x,z,w/2,d/2,y+h/2);return m}
 function dome(x,y,z,r,c,gold){let m=new THREE.Mesh(new THREE.SphereGeometry(r,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:.45,metalness:.25}));m.position.set(x,y,z);m.castShadow=true;scene.add(m);let ring=new THREE.Mesh(new THREE.TorusGeometry(r*.99,.14,8,24),new THREE.MeshStandardMaterial({color:0xC9A227,roughness:.3,metalness:.7}));ring.rotation.x=Math.PI/2;ring.position.set(x,y+.1,z);scene.add(ring);let fin=cyl(x,y+r+.7,z,.09,1.4,0xC9A227);fin.material.metalness=.8;fin.material.roughness=.25;let tip=new THREE.Mesh(new THREE.SphereGeometry(.28,10,10),new THREE.MeshStandardMaterial({color:0xFFD60A,emissive:0x92600A,metalness:.6,roughness:.3}));tip.position.set(x,y+r+1.5,z);scene.add(tip);return m}
 /* Ram Mandir reference: tall ribbed shikhara, tiered pyramidal roof, domed chhatri pavilions */
@@ -431,12 +513,9 @@ function initThree(){
  let amb=new THREE.AmbientLight(0xffffff,0.85); scene.add(amb); scene.userData.amb=amb;
  scene.add(new THREE.HemisphereLight(0xBFEFFF,0x3F6212,0.5));
  let sun=new THREE.DirectionalLight(0xFFE2B0,1.45); sun.position.set(45,70,25); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120; scene.add(sun); scene.userData.sun=sun;
- let ground=new THREE.Mesh(new THREE.CylinderGeometry(115,92,4,48),mat(0x79C94F)); ground.position.y=-2; ground.receiveShadow=true; scene.add(ground);
- let rim=new THREE.Mesh(new THREE.CylinderGeometry(92,60,10,48),mat(0xB08968)); rim.position.y=-9; scene.add(rim);
- let water=new THREE.Mesh(new THREE.CircleGeometry(320,32),new THREE.MeshStandardMaterial({color:0x2E6E8E,transparent:true,opacity:.55,roughness:.15})); water.rotation.x=-Math.PI/2; water.position.y=-13; scene.add(water);
+ let water=new THREE.Mesh(new THREE.CircleGeometry(320,32),new THREE.MeshStandardMaterial({color:0x2E6E8E,transparent:true,opacity:.55,roughness:.15})); water.rotation.x=-Math.PI/2; water.position.y=-3.4; scene.add(water);
  ZONES.forEach(z=>{let d=new THREE.Mesh(new THREE.CircleGeometry((z.id==='snow'||z.id==='divine'||z.id==='villages')?30:34,28),new THREE.MeshStandardMaterial({color:z.color,transparent:true,opacity:.3})); d.rotation.x=-Math.PI/2; d.position.set(z.x,0.04,z.z); scene.add(d);});
  buildWorld();
- ground.material=tMat(TEX.grass,0xFFFFFF);
  // drifting dust motes — atmosphere hanging in the sunlight
  let dn=170,dp=new Float32Array(dn*3); for(let i=0;i<dn;i++){dp[i*3]=(Math.random()-.5)*190; dp[i*3+1]=Math.random()*13+0.5; dp[i*3+2]=(Math.random()-.5)*190}
  let dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
@@ -517,7 +596,7 @@ function buildAyodhya(){
  flagPole(-15,15.5,4.6,2.6,0xFF5C00); flagPole(15,15.5,4.6,2.6,0xFACC15); flagPole(-2.6,22,5.9,1.8,0xFF5C00); flagPole(2.6,22,5.9,1.8,0xFF5C00);
  /* ---- Sarayu River + Ghats (south, z 36→50) ---- */
  // stepped ghats descending to the water
- for(let i=0;i<5;i++){tBox(0,0.55-i*0.28,37.5+i*1.15,30-i*1.2,0.5,1.3,TEX.stone,0xD8C9A3,null,true)}
+ for(let i=0;i<5;i++){let stpH=0.5+i*0.45; tBox(0,(0.8-i*0.28)-stpH/2,37.5+i*1.15,30-i*1.2,stpH,1.3,TEX.stone,0xD8C9A3,null,true)}
  // ghat side temples (small shikharas) + lamps + flags
  [-13,13].forEach(tx=>{tBox(tx,1.1,37,3.4,2.2,3,TEX.sand,0xFFE9B0,null,true);cone(tx,3.4,37,1.9,2.4,0xB45309);dome(tx,2.2,37,0.001,0xFFF3D6);flagPole(tx,38.6,2.2,2.2,0xFF5C00);makeDoor(null,tx-0.55,0,38.56,1.1,1.9,TEX.wood,null,'Ghat Temple Door',{cx:tx,cz:38.7})});
  // animated river water — wide plane with moving canvas texture
@@ -529,11 +608,11 @@ function buildAyodhya(){
  for(let i=0;i<8;i++) detailedTree(-42+i*12,59,1.1);
  /* ---- Landscape (river-forest reference): rocky banks, rapids, dense trees, rolling green hills ---- */
  // grey-brown rocks along both river banks + a small rocky islet mid-river
- [[-24,42.5],[-14,43],[18,42.5],[27,43.5],[-20,54],[8,54.5],[24,54],[-4,47],[30,48]].forEach((r,i)=>{let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+(i%3)*.3,0),new THREE.MeshStandardMaterial({color:i%2?0x8D8578:0x6B6257,roughness:1}));rock.position.set(r[0],0.1,r[1]);rock.rotation.set(i,i*2,i*.5);rock.castShadow=true;scene.add(rock)});
+ [[-24,42.5],[-14,43],[18,42.5],[27,43.5],[-20,54],[8,54.5],[24,54],[-4,47],[30,48]].forEach((r,i)=>{let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+(i%3)*.3,0),rockMat(i%2?0xD8D2C6:0xB4AA9C));rock.position.set(r[0],groundHeightAt(r[0],r[1])+0.15,r[1]);rock.rotation.set(i,i*2,i*.5);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)});
  // white rapids foam patches drifting on the water surface
  for(let i=0;i<7;i++){let foam=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.7),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.55}));foam.rotation.x=-Math.PI/2;foam.rotation.z=i*.8;foam.position.set(-36+i*11,-0.28,44+(i%3)*3);scene.add(foam);if(!scene.userData.foams)scene.userData.foams=[];scene.userData.foams.push(foam)}
  // dense round-canopy + pine forest ring around Ayodhya and along the far bank
- const grove=[[-26,8],[-28,20],[-25,32],[26,6],[28,20],[25,33],[-24,-8],[24,-8],[-34,26],[34,28],[-18,52],[20,52.5],[-30,50],[32,51],[-38,12],[38,14]];
+ const grove=[[-26,8],[-28,20],[-25,32],[26,6],[28,20],[25,33],[-24,-8],[24,-8],[-34,26],[34,28],[-18,58.5],[20,59],[-30,58],[32,59],[-38,12],[38,14]];
  grove.forEach((t,i)=>{if(i%3===2)pineTree(t[0],t[1],1+((i*7)%3)*.2);else roundTree(t[0],t[1],.95+((i*5)%3)*.22)});
  // soft rolling green hills on the horizon (flattened domes of grass)
  [[-44,-20,16],[44,-24,18],[-48,34,14],[48,36,15],[0,-34,20]].forEach(h=>{let hill=new THREE.Mesh(new THREE.SphereGeometry(h[2],14,9),new THREE.MeshStandardMaterial({map:TEX.grass,color:0xC9D2AC,roughness:1}));hill.scale.y=.32;hill.position.set(h[0],0,h[1]);scene.add(hill);pineTree(h[0]+4,h[1]+3,1.2);roundTree(h[0]-5,h[1]-2,1.1)});
@@ -575,6 +654,8 @@ function grainSack(x,z){
 function buildVillages(){
  // wooden bridge over the Sarayu — the road south from the ghats
  tBox(0,0.55,48,3.2,0.18,17,TEX.wood,0xA9743F); addSolid(0,48,1.6,8.5,0.64);
+ // timber piles standing in the river under the bridge deck
+ [-1.3,1.3].forEach(px=>{[43,53].forEach(pz=>tBox(px,-1.1,pz,0.35,3.4,0.35,TEX.wood,0x7C4A21))});
  [-1.5,1.5].forEach(rx=>{ tBox(rx,1.15,48,0.12,0.5,17,TEX.wood,0x8A5A2B); for(let i=0;i<4;i++) tBox(rx,0.85,41.5+i*4.4,0.14,1.1,0.14,TEX.wood,0x7C4A21); });
  // dirt road from the far bank to the village + packed-earth plaza
  tBox(0,0.07,68,5,0.14,18,TEX.stone,0xC9B489);
@@ -665,7 +746,7 @@ function floatIsland(x,y,z,s,falls){
 }
 function buildDivine(){
  // the celestial mesa — rock sides rising to a flat marble court (matches mesaH)
- let mesa=new THREE.Mesh(new THREE.CylinderGeometry(15,30,9,28),tMat(TEX.stone,0xB4AAC2)); mesa.position.set(0,4.5,-82); mesa.castShadow=true; mesa.receiveShadow=true; scene.add(mesa);
+ let mesa=new THREE.Mesh(new THREE.CylinderGeometry(15,30,9,28),rockMat(0xB4AAC2)); mesa.position.set(0,4.5,-82); mesa.castShadow=true; mesa.receiveShadow=true; scene.add(mesa);
  let court=new THREE.Mesh(new THREE.CircleGeometry(15,28),tMat(TEX.marble,0xFFF9EA)); court.rotation.x=-Math.PI/2; court.position.set(0,9.04,-82); court.receiveShadow=true; scene.add(court);
  // stone-slab trail climbing the south slope + a golden torana at its foot
  for(let i=0;i<5;i++){ let sx=(i%2?0.9:-0.9),sz=-54-i*3.5; let slab=tBox(sx,groundHeightAt(sx,sz)+0.06,sz,2.6,0.14,1.7,TEX.stone,0xD8CCAA); slab.rotation.x=-0.42; }
@@ -700,32 +781,94 @@ function buildDivine(){
  // sacred white trees on the court
  [[-13,-76],[13,-76],[-13,-94],[13,-94]].forEach(t=>roundTree(t[0],t[1],0.9));
 }
+/* The visible terrain: a heightfield displaced by terrainVisualH, coloured
+   per-vertex by biome (grass / forest floor / sand / dirt road / rock /
+   snow), so the land itself reads like a real place — not a flat disc. */
+function buildTerrain(){
+ let seg=LIGHT?90:150;
+ let geo=new THREE.PlaneGeometry(236,236,seg,seg); geo.rotateX(-Math.PI/2);
+ let pos=geo.attributes.position, colors=new Float32Array(pos.count*3);
+ for(let i=0;i<pos.count;i++){
+  let x=pos.getX(i), z=pos.getZ(i), h=terrainVisualH(x,z); pos.setY(i,h);
+  let grad=Math.hypot(terrainVisualH(x+1.6,z)-terrainVisualH(x-1.6,z),terrainVisualH(x,z+1.6)-terrainVisualH(x,z-1.6))/3.2;
+  let c=terrainColor(x,z,h,grad,false);
+  colors[i*3]=c[0]; colors[i*3+1]=c[1]; colors[i*3+2]=c[2];
+ }
+ geo.setAttribute('color',new THREE.BufferAttribute(colors,3)); geo.computeVertexNormals();
+ let m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:TEX.grass,vertexColors:true,roughness:1}));
+ m.receiveShadow=true; scene.add(m);
+ renderMapImage();
+}
+/* Scattered nature: real rock-textured boulders on the open land and
+   grass tufts — kept off the built places and the roads. */
+function scatterNature(){
+ let rockGeo=new THREE.DodecahedronGeometry(1,0);
+ let nRock=LIGHT?34:68, placed=0, guard=0;
+ while(placed<nRock&&guard++<700){
+  let x=(Math.random()-.5)*204, z=(Math.random()-.5)*204, h=terrainVisualH(x,z);
+  if(h<-0.4||h>13)continue;
+  if(FLATZONES.some(f=>Math.hypot(x-f[0],z-f[1])<f[2]*0.85))continue;
+  if(roadDist(x,z)<3.2)continue;
+  let s=0.5+Math.random()*1.9;
+  let rock=new THREE.Mesh(rockGeo,rockMat()); rock.position.set(x,h+s*0.2,z); rock.scale.set(s,s*(0.7+Math.random()*0.5),s); rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3); rock.castShadow=true; rock.receiveShadow=true; scene.add(rock); placed++;
+ }
+ let nTuft=LIGHT?36:100;
+ for(let i=0;i<nTuft;i++){
+  let x=(Math.random()-.5)*198, z=(Math.random()-.5)*198, h=terrainVisualH(x,z);
+  if(h<-0.3||h>8||roadDist(x,z)<1.6)continue;
+  let t=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.75,5),new THREE.MeshStandardMaterial({map:TEX.leaf,color:0xB9C8A4,roughness:1}));
+  t.position.set(x,h+0.3,z); scene.add(t);
+ }
+}
 function buildWorld(){
  initTextures();
  initRealTextures();
+ buildTerrain();
  buildAyodhya();
  buildVillages();
  buildDivine();
- // Jungle temple — weathered stone, with a real swinging temple door
- tBox(-68,3,52,12,6,10,TEX.stone,0xB4A88F,null,true); tBox(-68,7.5,52,9,3,7,TEX.stone,0x9A8F78,null,true); cone(-68,11,52,6,4,0x44542E);
+ // Jungle temple — mossy real rock, swallowed by the Mystic Forest, with a real swinging temple door
+ tBox(-68,3,52,12,6,10,TEX.rock,0x9AA88E,null,true); tBox(-68,7.5,52,9,3,7,TEX.rock,0x8B9A7E,null,true); cone(-68,11,52,6,4,0x44542E);
  makeDoor(null,-69,0,57.06,2,3.6,TEX.wood,0x5B4632,'Jungle Temple Door',{cx:-68,cz:57.3,snd:'gate'});
- for(let i=0;i<14;i++){let x=-68+(Math.random()-.5)*46,z=52+(Math.random()-.5)*36; cyl(x,3,z,.5,6,0x92400E); cone(x,7.5,z,3,4,0x466E33)}
+ // vines hanging down the temple face, with leaf clusters
+ [-72.5,-70,-66,-63.5].forEach((vx,i)=>{ let v=cyl(vx,4.6,57.2,0.05,3.4,0x4A6034); v.material.roughness=1; let lf=new THREE.Mesh(new THREE.SphereGeometry(0.55,7,6),new THREE.MeshStandardMaterial({map:TEX.leaf,color:0xB9C8A4,roughness:1})); lf.position.set(vx,3.1+(i%2)*0.5,57.3); scene.add(lf); });
+ // dense real forest ring around the temple — broadleaf, pine and detailed trees
+ [[-84,40],[-86,52],[-84,64],[-74,68],[-60,66],[-52,58],[-52,44],[-58,36],[-76,34],[-88,44],[-90,60],[-64,70],[-78,58],[-56,62]].forEach((t,i)=>{ if(i%3===0)pineTree(t[0],t[1],1.15); else if(i%3===1)detailedTree(t[0],t[1],1.05); else roundTree(t[0],t[1],1.1); });
+ // weathered boulders half-buried in the forest floor
+ [[-76,60,1.6],[-60,62,1.2],[-80,46,2],[-55,50,0.9],[-73,42,1.1]].forEach(r=>{ let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r[2],0),rockMat(0xB9C2A8)); rock.position.set(r[0],groundHeightAt(r[0],r[1])+r[2]*0.3,r[1]); rock.rotation.set(r[0],r[1],r[0]*2); rock.castShadow=true; rock.receiveShadow=true; scene.add(rock); });
+ // the hermit's open hermitage near Rishi Vashishth — posts, thatch roof, stone seat
+ [[-57.6,38.6],[-54.4,38.6],[-57.6,41.4],[-54.4,41.4]].forEach(c=>cyl(c[0],1.1,c[1],0.09,2.2,0x7C4A21));
+ cone(-56,2.9,40,2.7,1.5,0xB08968);
+ tBox(-56,0.25,40,1.6,0.5,1.1,TEX.rock,0xCFC8BC);
+ // forest pond + a stream running from it toward the Sarayu
+ let jpond=new THREE.Mesh(new THREE.CircleGeometry(2.8,16),new THREE.MeshStandardMaterial({color:0x2E6B8A,roughness:.15,transparent:true,opacity:.92})); jpond.rotation.x=-Math.PI/2; jpond.position.set(-59,0.07,45); scene.add(jpond);
+ let jstream=new THREE.Mesh(new THREE.PlaneGeometry(13,1.5),new THREE.MeshStandardMaterial({map:TEX.water,color:0x7FA8BC,transparent:true,opacity:.85,roughness:.15})); jstream.rotation.x=-Math.PI/2; jstream.rotation.z=0.62; jstream.position.set(-62.5,0.06,48.5); scene.add(jstream);
  // Desert fort — red sandstone, with a real double fort gate at the entrance
  tBox(68,4,50,18,8,4,TEX.sand,0xC98A5A,null,true); tBox(68,4,62,18,8,4,TEX.sand,0xBE7F4E,null,true); tBox(59,4,56,4,8,12,TEX.sand,0xC98A5A,null,true); tBox(77,4,56,4,8,12,TEX.sand,0xC98A5A,null,true); cyl(59,7,48,2,6,0x78350F); cyl(77,7,48,2,6,0x78350F);
  box(65.2,2.2,47,0.6,4.4,0.6,0x8A5A30); box(70.8,2.2,47,0.6,4.4,0.6,0x8A5A30); box(68,4.6,47,6.4,0.5,0.7,0x8A5A30);
  makeDoor(null,65.5,0,47,2.5,3.6,TEX.wood,0x7C4A21,'Fort Gate',{cx:68,cz:47,dir:1,snd:'gate',solid:[66.75,47,1.3,0.5,3.6]});
  makeDoor(null,70.5,0,47,2.5,3.6,TEX.wood,0x7C4A21,'Fort Gate',{cx:68,cz:47,dir:-1,flip:true,snd:'gate',solid:[69.25,47,1.3,0.5,3.6]});
  for(let i=0;i<8;i++) cone(68+(Math.random()-.5)*40,1.2,52+(Math.random()-.5)*30,3,2.5,0xFDE68A);
- // Snow mountain (walkable slope via groundHeightAt cones)
- cone(-62,9,-62,26,18,0xE5E7EB); cone(-62,15.5,-62,13,9,0xFFFFFF); cone(-48,4,-48,9,8,0xCBD5E1);
+ // sun-baked rock outcrops around the fort
+ [[52,44,2.2],[84,44,1.8],[56,66,1.5],[82,64,2.4],[46,58,1.3]].forEach(r=>{ let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r[2],0),rockMat(0xD8BE96)); rock.position.set(r[0],groundHeightAt(r[0],r[1])+r[2]*0.3,r[1]); rock.rotation.set(r[1],r[0],r[1]*2); rock.castShadow=true; rock.receiveShadow=true; scene.add(rock); });
+ // Snow mountain (walkable slope via groundHeightAt cones) — real rock
+ // faces below the snowline, snowy rock above it, broad rocky foothills,
+ // border ranges ringing the world, and jagged spires guarding the passes
+ let snowLow=cone(-62,9,-62,26,18,0xE5E7EB); snowLow.material=rockMat(0xC9CFD6);
+ let snowTop=cone(-62,15.5,-62,13,9,0xFFFFFF); snowTop.material=tMat(TEX.rock,0xE9EEF3);
+ cone(-48,4,-48,9,8,0xCBD5E1);
+ let fh=cone(-62,2.5,-62,44,5,0x8E9778); fh.material=rockMat(0xA9B39A);
+ RIDGES.forEach((R,i)=>{ let rc=cone(R[0],R[3]/2,R[1],R[2],R[3],0x8D8578); rc.material=rockMat(i%2?0xB4AA9C:0x9E968A); });
+ [[-38,-66,3.4,11],[-86,-38,3,9],[26,-72,3.8,12],[92,30,3,8],[-92,-6,3.4,10]].forEach(s=>{ let sp=new THREE.Mesh(new THREE.ConeGeometry(s[2],s[3],7),rockMat(0xA79C8E)); sp.position.set(s[0],terrainVisualH(s[0],s[1])+s[3]/2-0.4,s[1]); sp.castShadow=true; scene.add(sp); });
  for(let i=0;i<6;i++){let x=-62+(Math.random()-.5)*30,z=-62+(Math.random()-.5)*30; cone(x,groundHeightAt(x,z)+1.5,z,1.4,3,0x2E5A3C)}
  // Final temple - dark stone, boss waits in front; real double doors behind the seal
- tBox(58,5,-62,14,10,12,TEX.stone,0x6E675C,null,true); cone(58,13,-62,9,6,0x5E1F1A);
+ tBox(58,5,-62,14,10,12,TEX.rock,0x7E766B,null,true); cone(58,13,-62,9,6,0x5E1F1A);
  makeDoor(null,56.4,0,-55.82,1.6,4.6,TEX.wood,0x4A3220,'Final Temple Doors',{cx:58,cz:-55.4,dir:1,angle:2.0,snd:'gate'});
  makeDoor(null,59.6,0,-55.82,1.6,4.6,TEX.wood,0x4A3220,'Final Temple Doors',{cx:58,cz:-55.4,dir:-1,flip:true,angle:2.0,snd:'gate'});
  let seal=box(58,3,-55.4,8,6,0.6,0xFFD60A); seal.material.transparent=true; seal.material.opacity=.7; seal.material.emissive=new THREE.Color(0xB45309); scene.userData.seal=seal;
- // Decor trees across map
- for(let i=0;i<46;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180; if(Math.hypot(x,z-18)<18) continue; let gy=groundHeightAt(x,z); cyl(x,gy+1.2,z,.25,2.4,0x92400E); cone(x,gy+3.4,z,1.6,2.6,0x4A7038)}
+ // Decor trees across the open land — real textured trees, kept out of
+ // the river, off the roads and away from the world's rim
+ for(let i=0;i<44;i++){let x=(Math.random()-.5)*196,z=(Math.random()-.5)*196; if(Math.hypot(x,z-18)<19) continue; if(Math.hypot(x,z)>102) continue; if(terrainVisualH(x,z)<-0.3||terrainVisualH(x,z)>11) continue; if(roadDist(x,z)<3) continue; if(i%3===0)pineTree(x,z,0.9+((i*7)%3)*0.2); else if(i%3===1)detailedTree(x,z,0.85+((i*5)%3)*0.2); else roundTree(x,z,0.9+((i*3)%3)*0.2)}
  // Waypoints
  ZONES.forEach(z=>{let wx=z.x+8,wz=z.z+8,gy=groundHeightAt(wx,wz); let g=new THREE.Group(); g.position.set(wx,gy,wz); cyl(0,2.5,0,.7,5,0xC9A227,g); addSolid(wx,wz,0.85,0.85,gy+5); let orb=new THREE.Mesh(new THREE.SphereGeometry(1,14,14),new THREE.MeshBasicMaterial({color:0x22D3EE})); orb.position.y=5.8; g.add(orb); g.userData.orb=orb; scene.add(g); z.obj=g; waypointsState[z.id]= z.id==='ayodhya'; });
  // Shard puzzles: 3 pillars each, clear of buildings
@@ -753,6 +896,7 @@ function buildWorld(){
  const spawns=[[-6,22,"Agni","skirm"],[8,14,"Vidyut","guard"],[-60,48,"Vidyut","skirm"],[-76,58,"Prithvi","brute"],[60,48,"Prithvi","guard"],[72,58,"Vidyut","skirm"],[-54,-56,"Vidyut","skirm"],[-70,-50,"Prithvi","brute"],[50,-54,"Prithvi","guard"],[44,-44,"Vidyut","skirm"],[20,70,"Agni","brute"],[-20,72,"Vidyut","guard"]];
  spawns.forEach(s=>spawnEnemy(s[0],s[1],s[2],false,s[3]));
  boss=spawnEnemy(58,-46,"Kaal",true);
+ scatterNature();
  spawnAllNPCs();
  buildInteractables();
 }
@@ -973,12 +1117,13 @@ function interact(){
 function teleport(id){
  let z=ZONES.find(x=>x.id===id); if(!z||!playerGroup)return;
  if(!waypointsState[id]){toast(`🔒 Waypoint locked — walk to ${z.name} first to unlock it`); return}
+ discovered.add(id);
  playerGroup.position.set(z.x,groundHeightAt(z.x,z.z+2),z.z+2); vy=0; onGround=true; gliding=false; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=false;
  sfx('teleport'); toast(`🌀 Teleported to ${z.name}`);
 }
 function toggleDay(){if(!scene)return; isDay=!isDay; scene.background=new THREE.Color(isDay?0xA9C6D8:0x0D1522); scene.fog.color=new THREE.Color(isDay?0xC2D2D8:0x1B2735); scene.fog.near=isDay?70:45; scene.fog.far=isDay?210:150; scene.userData.sun.intensity=isDay?1.45:0.3; scene.userData.sun.color.setHex(isDay?0xFFE2B0:0x93C5FD); scene.userData.amb.intensity=isDay?0.85:0.5; LAMPS.forEach(l=>{if(l.material&&l.material.emissiveIntensity!==undefined)l.material.emissiveIntensity=isDay?0.15:1.6}); LAMPS_I.forEach(l=>{if(l.glow)l.glow.material.opacity=l.lit?(isDay?0.12:0.6):0}); if(waterMesh)waterMesh.material.color.setHex(isDay?0x7FA8BC:0x16324A); $('clock').textContent=isDay?"☀️ Day":"🌙 Night"; toast(isDay?"☀️ Dawn over Bharatvarsha — the Sarayu sparkles":"🌙 Night falls — Ayodhya's lamps glow along the ghats")}
 function toggleQuest(){let q=$('questPanel'); q.classList.toggle('on')}
-function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Combat:</b> F attacks — press 3× fast for a <b>3-hit combo</b> (3rd hit knocks back) • <b>Block:</b> hold B / right mouse / BLOCK button — tap it <i>just</i> as a blow lands for a <b>PARRY</b>, then strike for a 2.2× <b>Counterattack</b> • <b>Dodge:</b> C (i-frames) • <b>Lock-on:</b> L • <b>Weapons:</b> R cycles Flame Sword 🗡️ / Trishul Spear 🔱 / Gandiva Bow 🏹 (real arrows!) — or take one from the rack by the gate<br><b>People:</b> Walk up and press E to talk — villagers walk, work, chat, flee Asuras and sleep at night. Gold <b>!</b> = a quest. <b>Bag:</b> Tab • <b>Heal:</b> H (Sanjeevani herbs) • <b>Pause / Save / Load:</b> Esc<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
+function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Combat:</b> F attacks — press 3× fast for a <b>3-hit combo</b> (3rd hit knocks back) • <b>Block:</b> hold B / right mouse / BLOCK button — tap it <i>just</i> as a blow lands for a <b>PARRY</b>, then strike for a 2.2× <b>Counterattack</b> • <b>Dodge:</b> C (i-frames) • <b>Lock-on:</b> L • <b>Weapons:</b> R cycles Flame Sword 🗡️ / Trishul Spear 🔱 / Gandiva Bow 🏹 (real arrows!) — or take one from the rack by the gate<br><b>People:</b> Walk up and press E to talk — villagers walk, work, chat, flee Asuras and sleep at night. Gold <b>!</b> = a quest. <b>Bag:</b> Tab • <b>Heal:</b> H (Sanjeevani herbs) • <b>Pause / Save / Load:</b> Esc • <b>World Map:</b> M — the full map of Bharatvarsha: all 5 regions, roads, the Sarayu, and every discovered / undiscovered place with real distances<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
 function victory(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<div style="font-size:52px">🏆</div><h2 style="font-family:Marcellus,serif;font-size:36px;margin:6px 0">Kaalasura Defeated!</h2><p style="line-height:1.6;color:#444">The 5 Divine Shards shine again over Ayodhya. Bharatvarsha is safe — thanks to Aarav, Meera & Vayu.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0"><div style="background:#FFF7ED;border-radius:14px;padding:12px"><b>${state.score}</b><br><small>Score</small></div><div style="background:#ECFDF5;border-radius:14px;padding:12px"><b>${state.chests}/${chests.length}</b><br><small>Chests</small></div><div style="background:#EFF6FF;border-radius:14px;padding:12px"><b>${state.reactions}</b><br><small>Reactions</small></div></div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="width:100%">Keep Exploring the World</button><button onclick="resetGame()" class="actionBtn light" style="width:100%;margin-top:8px">Play Again</button>`; reactionFX("VICTORY","Kaalasura Defeated")}
 function resetGame(){location.reload()}
 function showBootError(){
@@ -1097,7 +1242,7 @@ function saveGame(){
  let data={v:1,
   state:{hp:state.hp,maxHp:state.maxHp,stam:state.stam,coins:state.coins,score:state.score,level:state.level,xp:state.xp,shards:state.shards,chests:state.chests,reactions:state.reactions,active:state.active,weapon:state.weapon,herbs:state.herbs,spice:state.spice,lotus:state.lotus,grain:state.grain,flames:state.flames,manuscripts:state.manuscripts,kills:state.kills,chapter:state.chapter,bossDefeated:state.bossDefeated},
   quests:JSON.parse(JSON.stringify(QUESTS)), wp:Object.assign({},waypointsState),
-  pos:[playerGroup.position.x,playerGroup.position.y,playerGroup.position.z], isDay:isDay, bellRung:bellRung, shard0Got:shard0Got,
+  pos:[playerGroup.position.x,playerGroup.position.y,playerGroup.position.z], isDay:isDay, bellRung:bellRung, shard0Got:shard0Got, disc:[...discovered],
   chestsOpened:chests.map(c=>!!c.userData.opened), pillarsOn:pillars.map(p=>!!p.userData.on),
   shardState:shards.map((s,i)=>{ let done=pillars[i*3].userData.grp.done; return {done:done,got:done&&!s.visible} }),
   enemies:enemies.map(e=>({alive:e.alive,hp:e.hp,x:e.obj.position.x,z:e.obj.position.z}))};
@@ -1118,6 +1263,7 @@ function applySave(d){
  Object.keys(d.quests||{}).forEach(k=>{ if(QUESTS[k])Object.assign(QUESTS[k],d.quests[k]) });
  Object.keys(d.wp||{}).forEach(k=>{ waypointsState[k]=d.wp[k] });
  bellRung=!!d.bellRung; shard0Got=!!d.shard0Got;
+ if(d.disc)discovered=new Set(d.disc);
  chests.forEach((c,i)=>{ if(d.chestsOpened&&d.chestsOpened[i]){ c.userData.opened=true; c.userData.lidTarget=-1.9; c.material=tMat(TEX.wood,0xE8B93B); } });
  pillars.forEach((p,i)=>{ if(d.pillarsOn&&d.pillarsOn[i]&&!p.userData.on){ p.userData.on=true; p.material=mat(0xFFD60A); p.material.emissive=new THREE.Color(0x92600A); p.userData.grp.active++; } });
  shards.forEach((s,i)=>{ let st=d.shardState&&d.shardState[i]; if(st&&st.done){ pillars[i*3].userData.grp.done=true; s.visible=!st.got; } });
@@ -1656,6 +1802,68 @@ function updateCombatFx(dt){
   if(lockTarget){ ring.visible=true; ring.position.set(lockTarget.obj.position.x,lockTarget.obj.position.y+0.3,lockTarget.obj.position.z); ring.rotation.z+=dt*2; } else ring.visible=false; }
 }
 
+/* ============ WORLD MAP (M) — discovered & undiscovered places ============
+   The map image is rendered once from the SAME terrain data the world is
+   built from (heights, biomes, river, roads), so the map is a true plan
+   of the playable world. Places appear as gold markers once discovered
+   (walk within reach of a region) and as grey ❔ while still unknown. */
+let MAPIMG=null, discovered=new Set(['ayodhya']);
+const POIS=[
+ {id:'ayodhya',icon:'🏯',name:'Ayodhya — Temple & Palace',region:'Region A • The Sacred Kingdom',x:0,z:6},
+ {id:'ghats',icon:'🛶',name:'Sarayu Ghats & River',region:'Region A • The Sacred Kingdom',x:0,z:42,zone:'ayodhya'},
+ {id:'jungle',icon:'🌿',name:'Jungle Temple',region:'Region B • The Mystic Forest',x:-68,z:52},
+ {id:'desert',icon:'🏜️',name:'Desert Fort',region:'The Eastern Desert',x:68,z:56},
+ {id:'snow',icon:'🏔️',name:'Snow Peak Shrine',region:'Region C • The Mountain Kingdom',x:-62,z:-62},
+ {id:'final',icon:'🔱',name:'Final Temple',region:'Region C • The Mountain Kingdom',x:58,z:-62},
+ {id:'villages',icon:'🏘️',name:'Ancient Villages',region:'Region D • The Ancient Villages',x:0,z:88},
+ {id:'divine',icon:'✨',name:'Divine Temple Mesa',region:'Region E • The Divine Realms',x:0,z:-82},
+];
+function renderMapImage(){
+ let cv=document.createElement('canvas'); cv.width=cv.height=472; let g=cv.getContext('2d');
+ for(let gy=0;gy<118;gy++) for(let gx=0;gx<118;gx++){
+  let x=-118+gx*2+1, z=-118+gy*2+1, h=terrainVisualH(x,z);
+  let grad=Math.hypot(terrainVisualH(x+2,z)-terrainVisualH(x-2,z),terrainVisualH(x,z+2)-terrainVisualH(x,z-2))/4;
+  let c=terrainColor(x,z,h,grad,true);
+  g.fillStyle='rgb('+Math.round(clamp(c[0],0,1)*255)+','+Math.round(clamp(c[1],0,1)*255)+','+Math.round(clamp(c[2],0,1)*255)+')';
+  g.fillRect(gx*4,gy*4,4,4);
+ }
+ g.strokeStyle='rgba(150,120,74,.85)'; g.lineWidth=3; g.lineCap='round';
+ ROADS.forEach(r=>{ g.beginPath(); r.forEach((pt,i)=>{ let px=(pt[0]+118)*2, py=(pt[1]+118)*2; if(i)g.lineTo(px,py); else g.moveTo(px,py) }); g.stroke(); });
+ MAPIMG=cv;
+}
+function poiDiscovered(p){return discovered.has(p.zone||p.id)}
+function fmtDist(d){return d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'}
+function drawWorldMap(){
+ let c=$('mapCanvas'); if(!c)return; let ctx=c.getContext('2d');
+ if(MAPIMG)ctx.drawImage(MAPIMG,0,0,472,472); else {ctx.fillStyle='#20301C'; ctx.fillRect(0,0,472,472)}
+ ctx.fillStyle='rgba(255,248,231,.92)'; ctx.font='bold 13px sans-serif'; ctx.textAlign='right'; ctx.fillText('N ↑',462,22);
+ ctx.fillRect(16,452,80,4); ctx.font='bold 11px sans-serif'; ctx.textAlign='left'; ctx.fillText('1 km',16,446);
+ POIS.forEach(p=>{
+  let px=(p.x+118)*2, py=(p.z+118)*2, disc=poiDiscovered(p);
+  ctx.beginPath(); ctx.arc(px,py,disc?9:8,0,7); ctx.fillStyle=disc?'#FFB703':'rgba(30,30,30,.55)'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=disc?'#7C2D12':'#8A8A8A'; ctx.stroke();
+  ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText(disc?p.icon:'❔',px,py+5);
+  if(disc){ ctx.font='bold 11px sans-serif'; let nm=p.name.split('—')[0].trim(); ctx.strokeStyle='rgba(20,16,8,.75)'; ctx.lineWidth=3; ctx.strokeText(nm,px,py+25); ctx.fillStyle='#FFF8E7'; ctx.fillText(nm,px,py+25); }
+ });
+ if(playerGroup){
+  let px=(playerGroup.position.x+118)*2, py=(playerGroup.position.z+118)*2, a=playerGroup.rotation.y;
+  ctx.save(); ctx.translate(px,py); ctx.rotate(Math.atan2(Math.cos(a),Math.sin(a)));
+  ctx.beginPath(); ctx.moveTo(11,0); ctx.lineTo(-7,-6.5); ctx.lineTo(-7,6.5); ctx.closePath();
+  ctx.fillStyle='#FF5C00'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#FFF8E7'; ctx.stroke(); ctx.restore();
+  ctx.font='bold 10px sans-serif'; ctx.textAlign='center'; ctx.strokeStyle='rgba(20,16,8,.75)'; ctx.lineWidth=3; ctx.strokeText('YOU',px,py-13); ctx.fillStyle='#FFF8E7'; ctx.fillText('YOU',px,py-13);
+ }
+ let list=$('mapList'); if(!list)return;
+ list.innerHTML=POIS.map(p=>{
+  let disc=poiDiscovered(p), zid=p.zone||p.id;
+  let d=playerGroup?Math.hypot(p.x-playerGroup.position.x,p.z-playerGroup.position.z)*25:0;
+  return '<div class="mapPoi'+(disc?'':' locked')+'"><span class="mapPoiIcon">'+(disc?p.icon:'❔')+'</span><span style="flex:1"><b>'+(disc?p.name:'Undiscovered location')+'</b><br><small>'+(disc?(p.region+' • '+fmtDist(d)+' from you'):'Explore the world to reveal this place')+'</small></span>'+(disc&&waypointsState[zid]?'<button class="wp" onclick="toggleWorldMap(false);teleport(\''+zid+'\')">🌀 Travel</button>':'')+'</div>';
+ }).join('');
+}
+function toggleWorldMap(force){
+ let el=$('worldMap'); if(!el)return;
+ let show=force!=null?force:!el.classList.contains('on');
+ if(show){ drawWorldMap(); el.classList.add('on'); } else el.classList.remove('on');
+}
+
 /* ============ movement & main loop ============ */
 const joy={x:0,y:0};
 function tryMove(dx,dz,dt,force){
@@ -1722,6 +1930,8 @@ function animate(){
    shards.forEach(s=>{ if(s.visible){s.rotation.y+=1.8*dt; s.position.y=s.userData.baseY+Math.sin(state.time*2)*0.3; if(Math.hypot(s.position.x-p.x,s.position.z-p.z)<3.6 && Math.abs(s.position.y-p.y)<5){s.visible=false; state.shards++; state.score+=200; if(s.userData.idx===0)shard0Got=true; sfx('shard'); advanceChapter(); reactionFX("DIVINE SHARD "+state.shards+" / 5", s.userData.name); toast(state.shards>=5?"🔓 All 5 Shards! The Final Temple seal is BROKEN — Kaalasura awaits!":"Shard collected! "+(5-state.shards)+" to go",3600); if(state.shards>=5&&!state.sealAnnounced){state.sealAnnounced=true} updateHUD(); }}});
    // waypoint auto-unlock
    ZONES.forEach(z=>{ if(z.obj){z.obj.userData.orb.rotation.y+=2.2*dt; z.obj.userData.orb.position.y=5.8+Math.sin(state.time*2+z.x)*0.25; if(!waypointsState[z.id] && Math.hypot(z.x+8-p.x,z.z+8-p.z)<7){waypointsState[z.id]=true; toast(`🌀 Waypoint discovered: ${z.name}`); sfx('teleport'); renderWaypoints();}}});
+   // world-map discovery: entering a region reveals it on the map (M)
+   ZONES.forEach(z=>{ if(!discovered.has(z.id)&&Math.hypot(z.x-p.x,z.z-p.z)<30){ discovered.add(z.id); toast('🗺️ New place discovered: '+z.name+' — press M to see it on the world map',3400); sfx('teleport'); } });
    // enemies — full class AI: patrol / detect / chase / wind-up / strike / recover / leash
    updateEnemies(dt,p);
    // particles
@@ -1762,7 +1972,7 @@ function animate(){
  renderer.render(scene,camera);
 }
 function drawMinimap(){
- let c=$('minimap'); if(!c||!playerGroup||!started) return; let ctx=c.getContext('2d'); ctx.fillStyle="#12211A"; ctx.fillRect(0,0,236,236);
+ let c=$('minimap'); if(!c||!playerGroup||!started) return; let ctx=c.getContext('2d'); if(MAPIMG){ctx.drawImage(MAPIMG,0,0,236,236); ctx.fillStyle="rgba(10,20,14,.25)"; ctx.fillRect(0,0,236,236)} else {ctx.fillStyle="#12211A"; ctx.fillRect(0,0,236,236)}
  ZONES.forEach(z=>{ctx.fillStyle="#FFD60A"; ctx.beginPath(); ctx.arc(118+z.x,118+z.z,7,0,7); ctx.fill(); ctx.fillStyle="#FFF"; ctx.font="9px sans-serif"; ctx.fillText((z.name.split(" ")[1]||""),110+z.x,133+z.z)});
  enemies.forEach(e=>{if(e.alive&&!(e.isBoss&&state.shards<5)){ctx.fillStyle="#EF4444"; ctx.fillRect(116+e.obj.position.x,116+e.obj.position.z,4,4)}});
  shards.forEach(s=>{if(s.visible){ctx.fillStyle="#22D3EE"; ctx.fillRect(114+s.position.x,114+s.position.z,8,8)}});
@@ -1772,8 +1982,9 @@ function drawMinimap(){
 /* ============ input ============ */
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();
  if(k==='enter'){ if(cine&&cine.active){skipCinematic();return} if(!started){startGame();return} return }
- if(k==='escape'){ if(cine&&cine.active){skipCinematic();return} if(dlgNpc){closeDialogue();return} if(started)togglePause(); return }
+ if(k==='escape'){ if(cine&&cine.active){skipCinematic();return} if($('worldMap')&&$('worldMap').classList.contains('on')){toggleWorldMap(false);return} if(dlgNpc){closeDialogue();return} if(started)togglePause(); return }
  if(k==='tab'){ e.preventDefault(); if(started)showBag(); return }
+ if(k==='m'){ if(started)toggleWorldMap(); return }
  if(k==='w'||k==='arrowup')keys.w=true; if(k==='s'||k==='arrowdown')keys.s=true; if(k==='a'||k==='arrowleft')keys.a=true; if(k==='d'||k==='arrowright')keys.d=true; if(k==='shift')keys.shift=true;
  if(k==='b')blockStart();
  if(k===' ') {e.preventDefault(); if(started)jumpGlide()}

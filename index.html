@@ -40,6 +40,8 @@ button{cursor:pointer;min-height:38px;font-family:inherit}
 #toast{position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:40;background:#12100C;color:#FFF3C4;padding:11px 16px;border-radius:999px;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:none;max-width:92vw;text-align:center}
 #reaction{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:30;font-family:Marcellus,serif;font-size:42px;color:#FFD60A;text-shadow:0 4px 0 #7C2D12,0 10px 30px rgba(0,0,0,.6);display:none;text-align:center;line-height:.95;pointer-events:none}
 #reaction small{display:block;font-family:"Plus Jakarta Sans";font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:white;margin-top:8px}
+#prompt{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);z-index:38;background:rgba(18,16,12,.94);color:#FFE9A8;padding:11px 18px;border-radius:999px;font-weight:800;font-size:14.5px;border:1.5px solid #C9A227;box-shadow:0 12px 30px rgba(0,0,0,.45);display:none;text-align:center;max-width:92vw;pointer-events:none}
+#prompt b{color:#fff;background:#FF5C00;border-radius:6px;padding:1px 7px}
 .centerModal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(900px 500px at 20% 0%,#7C2D12 0%,transparent 50%),linear-gradient(160deg,#0F241B,#1A1206)}
 #intro{background:linear-gradient(165deg,rgba(15,30,20,.62),rgba(20,12,4,.82))}
 .modalCard{max-width:980px;width:100%;max-height:92dvh;overflow:auto;background:#FFF8E7;border-radius:28px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -52,7 +54,7 @@ button{cursor:pointer;min-height:38px;font-family:inherit}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,248,231,.95);box-shadow:0 8px 20px rgba(0,0,0,.35);transform:translate(-50%,-50%);display:grid;place-items:center;font-size:20px}
 .gameUI{display:none}.gameUI.on{display:flex}.quest.gameUI.on{display:block}.topbar.gameUI.on{display:flex}.hud.gameUI.on{display:flex}
 body.touch #joyBase.on{display:block}
-@media(max-width:820px){.quest{display:none!important}.hud{max-width:250px;left:8px;bottom:8px}.charCard{width:76px;padding:6px}.charCard span{display:none}.charCard strong{font-size:12px}.modalCard{padding:18px}.grid3{grid-template-columns:1fr}.grid3 .heroCard{display:flex;gap:10px;align-items:flex-start}.controls{bottom:158px;right:8px}.controls .btnRow{max-width:196px}.controls .btnRow:last-of-type{display:none}.controls>div:last-child{display:none}#minimap{display:none}.topbar{flex-wrap:wrap}.pill{font-size:11px;padding:5px 7px}.dot{width:14px;height:14px;font-size:9px}.actionBtn{padding:9px 11px;font-size:12px}#reaction{font-size:30px}#toast{top:104px}}
+@media(max-width:820px){#prompt{bottom:296px;font-size:13px;padding:9px 13px}.quest{display:none!important}.hud{max-width:250px;left:8px;bottom:8px}.charCard{width:76px;padding:6px}.charCard span{display:none}.charCard strong{font-size:12px}.modalCard{padding:18px}.grid3{grid-template-columns:1fr}.grid3 .heroCard{display:flex;gap:10px;align-items:flex-start}.controls{bottom:158px;right:8px}.controls .btnRow{max-width:196px}.controls .btnRow:last-of-type{display:none}.controls>div:last-child{display:none}#minimap{display:none}.topbar{flex-wrap:wrap}.pill{font-size:11px;padding:5px 7px}.dot{width:14px;height:14px;font-size:9px}.actionBtn{padding:9px 11px;font-size:12px}#reaction{font-size:30px}#toast{top:104px}}
 </style>
 </head>
 <body>
@@ -68,6 +70,7 @@ body.touch #joyBase.on{display:block}
 </div>
 
 <div id="toast"></div>
+<div id="prompt"></div>
 <div id="reaction">BLAZE STORM<small>Elemental Reaction • Bonus Damage</small></div>
 
 <aside class="quest gameUI" id="questPanel">
@@ -158,6 +161,9 @@ function sfx(n){try{
  else if(n==='shard'){[784,988,1175,1568].forEach((f,i)=>tone(f,0.16,'sine',0.12,null,i*0.08))}
  else if(n==='level'){[523,659,784,1046].forEach((f,i)=>tone(f,0.14,'triangle',0.12,null,i*0.07))}
  else if(n==='jump')tone(300,0.12,'sine',0.08,520);
+ else if(n==='door'){tone(150,0.35,'sawtooth',0.055,75);tone(95,0.22,'triangle',0.1,60,0.05);tone(430,0.05,'square',0.045,null,0.3)}
+ else if(n==='gate'){tone(95,0.5,'sawtooth',0.075,52);tone(68,0.32,'triangle',0.1,48,0.08);tone(300,0.06,'square',0.05,null,0.44)}
+ else if(n==='lamp'){tone(1180,0.14,'sine',0.07);tone(1760,0.22,'sine',0.05,null,0.06)}
  else if(n==='teleport')tone(220,0.3,'sine',0.1,880);
 }catch(e){}}
 function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇 Muted':'🔊 Sound';if(!muted)sfx('pickup')}
@@ -192,11 +198,11 @@ const ZONES=[
 let enemies=[],shards=[],chests=[],pillars=[],waypointsState={},particles=[];
 let boss=null;
 const SOLIDS=[];
-function addSolid(x,z,hw,hd,top){SOLIDS.push({x,z,hw,hd,top})}
+function addSolid(x,z,hw,hd,top){let s={x,z,hw,hd,top};SOLIDS.push(s);return s}
 function coneH(x,z,cx,cz,r,h){let d=Math.hypot(x-cx,z-cz);return d>=r?0:h*(1-d/r)}
 function groundHeightAt(x,z){
  let g=Math.max(coneH(x,z,-62,-62,26,18),coneH(x,z,-48,-48,9,8));
- for(let s of SOLIDS){if(Math.abs(x-s.x)<=s.hw&&Math.abs(z-s.z)<=s.hd&&s.top>g)g=s.top}
+ for(let s of SOLIDS){if(s.off)continue; if(Math.abs(x-s.x)<=s.hw&&Math.abs(z-s.z)<=s.hd&&s.top>g)g=s.top}
  return g;
 }
 
@@ -205,6 +211,146 @@ function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.85,met
 function box(x,y,z,w,h,d,c,parent,solid){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);if(solid)addSolid(x,z,w/2,d/2,y+h/2);return m}
 function cyl(x,y,z,r,h,c,parent){let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
 function cone(x,y,z,r,h,c,parent){let m=new THREE.Mesh(new THREE.ConeGeometry(r,h,18),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
+/* ---- Ayodhya detail helpers: procedural textures + real architecture ---- */
+const LAMPS=[],FLAGS=[];let waterMesh=null,waterTex=null;
+function makeTex(w,h,fn,rx,ry){let cv=document.createElement('canvas');cv.width=w;cv.height=h;let g=cv.getContext('2d');fn(g,w,h);let t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);return t}
+let TEX={};
+function initTextures(){
+ TEX.sand=makeTex(256,256,(g,w,h)=>{g.fillStyle='#E8C07A';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle='rgba('+(120+Math.random()*90|0)+','+(70+Math.random()*60|0)+',20,'+(Math.random()*.16)+')';g.fillRect(Math.random()*w,Math.random()*h,3,3)}g.strokeStyle='rgba(120,72,20,.35)';for(let y=0;y<h;y+=42){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(let x=0;x<w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}},2,2);
+ TEX.marble=makeTex(256,256,(g,w,h)=>{g.fillStyle='#FFF6E0';g.fillRect(0,0,w,h);g.strokeStyle='rgba(160,130,60,.28)';for(let i=0;i<9;i++){g.beginPath();let x=Math.random()*w;g.moveTo(x,0);g.bezierCurveTo(x+30,h*.3,x-30,h*.6,x+10,h);g.stroke()}},1,1);
+ TEX.roof=makeTex(128,128,(g,w,h)=>{g.fillStyle='#B45309';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,3);for(let x=0;x<w;x+=16)g.fillRect(x,0,2,h)},2,1);
+ TEX.stone=makeTex(256,256,(g,w,h)=>{g.fillStyle='#CBBFA3';g.fillRect(0,0,w,h);for(let i=0;i<1800;i++){g.fillStyle='rgba(90,70,40,'+(Math.random()*.15)+')';g.fillRect(Math.random()*w,Math.random()*h,4,3)}g.strokeStyle='rgba(80,60,30,.4)';for(let y=0;y<h;y+=52){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(let x=0;x<w;x+=52){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}},4,4);
+ TEX.wood=makeTex(128,128,(g,w,h)=>{g.fillStyle='#7C4A21';g.fillRect(0,0,w,h);g.strokeStyle='rgba(40,20,5,.45)';for(let y=8;y<h;y+=14){g.beginPath();g.moveTo(0,y+Math.random()*4);g.lineTo(w,y);g.stroke()}},1,1);
+ TEX.water=makeTex(256,256,(g,w,h)=>{g.fillStyle='#1D7FB8';g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<36;i++){let y=Math.random()*h;g.beginPath();g.moveTo(Math.random()*w,y);g.lineTo(Math.random()*w+40,y+3);g.stroke()}g.strokeStyle='rgba(10,60,110,.35)';for(let i=0;i<22;i++){let y=Math.random()*h;g.beginPath();g.moveTo(Math.random()*w,y);g.lineTo(Math.random()*w+50,y);g.stroke()}},6,2);
+}
+/* ---- Realism pass: richer procedural textures — grain, wear, stains, variation ---- */
+function initRealTextures(){
+ TEX.sand=makeTex(256,256,(g,w,h)=>{g.fillStyle='#D6B98A';g.fillRect(0,0,w,h);
+  for(let i=0;i<5200;i++){let v=Math.random();g.fillStyle='rgba('+(120+v*110|0)+','+(88+v*80|0)+','+(40+v*50|0)+','+(0.05+Math.random()*0.13)+')';g.fillRect(Math.random()*w,Math.random()*h,2.4,2.4)}
+  for(let i=0;i<7;i++){g.fillStyle='rgba(110,80,40,'+(0.04+Math.random()*0.05)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*46,10+Math.random()*22,Math.random()*3,0,7);g.fill()}
+  g.strokeStyle='rgba(105,76,38,.4)';g.lineWidth=1.4;for(let y=0;y<=h;y+=52){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(let y=0;y<h;y+=52){for(let x=((y/52)%2)*64;x<=w;x+=128){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+52);g.stroke()}}},2,2);
+ TEX.marble=makeTex(256,256,(g,w,h)=>{g.fillStyle='#EDE6D6';g.fillRect(0,0,w,h);
+  for(let i=0;i<2600;i++){g.fillStyle='rgba(150,138,110,'+Math.random()*0.08+')';g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+  for(let i=0;i<11;i++){g.strokeStyle='rgba(120,112,95,'+(0.13+Math.random()*0.16)+')';g.lineWidth=0.8+Math.random()*1.4;g.beginPath();let x=Math.random()*w;g.moveTo(x,0);g.bezierCurveTo(x+36*Math.random()-18,h*0.33,x+36*Math.random()-18,h*0.66,x+20*Math.random()-10,h);g.stroke()}
+  for(let i=0;i<4;i++){g.strokeStyle='rgba(178,142,60,.18)';g.lineWidth=1;g.beginPath();let x=Math.random()*w;g.moveTo(x,0);g.bezierCurveTo(x+24,h*0.4,x-24,h*0.6,x+8,h);g.stroke()}},1,1);
+ TEX.roof=makeTex(128,128,(g,w,h)=>{g.fillStyle='#9E5638';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=16){for(let x=0;x<w;x+=16){let v=Math.random()*0.25;g.fillStyle='rgba('+(140+v*120|0)+','+(70+v*60|0)+','+(38+v*30|0)+',.55)';g.beginPath();g.arc(x+8,y+16,8,Math.PI,0);g.fill();g.strokeStyle='rgba(60,26,12,.5)';g.stroke()}}},2,1);
+ TEX.stone=makeTex(256,256,(g,w,h)=>{g.fillStyle='#B3A78D';g.fillRect(0,0,w,h);
+  for(let i=0;i<4200;i++){let v=Math.random();g.fillStyle='rgba('+(90+v*90|0)+','+(80+v*80|0)+','+(58+v*60|0)+','+(0.06+Math.random()*0.12)+')';g.fillRect(Math.random()*w,Math.random()*h,3,2.4)}
+  g.strokeStyle='rgba(70,60,44,.55)';g.lineWidth=2;for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(let y=0;y<h;y+=64){for(let x=((y/64)%2)*64;x<=w;x+=128){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+64);g.stroke()}}
+  g.strokeStyle='rgba(60,50,36,.35)';g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let j=0;j<4;j++){x+=Math.random()*30-15;y+=Math.random()*30-15;g.lineTo(x,y)}g.stroke()}},4,4);
+ TEX.wood=makeTex(128,128,(g,w,h)=>{g.fillStyle='#6E4A2A';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=3){g.strokeStyle='rgba('+(30+Math.random()*40|0)+',18,6,'+(0.12+Math.random()*0.22)+')';g.lineWidth=1+Math.random()*1.6;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*0.2+y)*1.6);g.stroke()}
+  for(let i=0;i<3;i++){let x=Math.random()*w,y=Math.random()*h;g.strokeStyle='rgba(35,20,8,.6)';for(let r=2;r<8;r+=2){g.beginPath();g.arc(x,y,r,0,7);g.stroke()}}},1,1);
+ TEX.water=makeTex(256,256,(g,w,h)=>{g.fillStyle='#2E6B8A';g.fillRect(0,0,w,h);
+  for(let i=0;i<2600;i++){g.fillStyle='rgba('+(20+Math.random()*60|0)+','+(80+Math.random()*70|0)+','+(110+Math.random()*60|0)+','+Math.random()*0.14+')';g.fillRect(Math.random()*w,Math.random()*h,3,2)}
+  g.strokeStyle='rgba(220,240,250,.28)';for(let i=0;i<26;i++){let y=Math.random()*h;g.beginPath();g.moveTo(Math.random()*w,y);g.lineTo(Math.random()*w+34,y+2);g.stroke()}},6,2);
+ TEX.grass=makeTex(256,256,(g,w,h)=>{g.fillStyle='#66813F';g.fillRect(0,0,w,h);
+  for(let i=0;i<5200;i++){let x=Math.random()*w,y=Math.random()*h,v=Math.random();g.strokeStyle='rgba('+(70+v*70|0)+','+(105+v*60|0)+','+(38+v*30|0)+',.7)';g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.random()*2-1,y-2-Math.random()*3);g.stroke()}
+  for(let i=0;i<380;i++){g.fillStyle='rgba(122,102,58,'+Math.random()*0.16+')';g.fillRect(Math.random()*w,Math.random()*h,3,2)}},10,10);
+ TEX.leaf=makeTex(128,128,(g,w,h)=>{g.fillStyle='#3E6030';g.fillRect(0,0,w,h);
+  for(let i=0;i<1500;i++){let v=Math.random();g.fillStyle='rgba('+(46+v*70|0)+','+(86+v*66|0)+','+(30+v*36|0)+',.8)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,1.4+Math.random()*2.4,0,7);g.fill()}},2,2);
+ TEX.plaster=makeTex(256,256,(g,w,h)=>{g.fillStyle='#E3D3B4';g.fillRect(0,0,w,h);
+  for(let i=0;i<3400;i++){g.fillStyle='rgba(140,116,78,'+Math.random()*0.1+')';g.fillRect(Math.random()*w,Math.random()*h,2.4,2.4)}
+  for(let i=0;i<8;i++){let x=Math.random()*w;let gr=g.createLinearGradient(x,0,x+14,0);gr.addColorStop(0,'rgba(120,96,60,0)');gr.addColorStop(.5,'rgba(120,96,60,.10)');gr.addColorStop(1,'rgba(120,96,60,0)');g.fillStyle=gr;g.fillRect(x,Math.random()*h*.4,14,h)}
+  g.fillStyle='rgba(110,88,55,.14)';g.fillRect(0,h-16,w,16)},1,1);
+ TEX.cloth=makeTex(64,64,(g,w,h)=>{g.fillStyle='#F2EDE4';g.fillRect(0,0,w,h);g.fillStyle='rgba(90,80,60,.16)';for(let y=0;y<h;y+=3)g.fillRect(0,y,w,1);for(let x=0;x<w;x+=3)g.fillRect(x,0,1,h)},3,3);
+ TEX.glow=(()=>{let cv=document.createElement('canvas');cv.width=cv.height=128;let g=cv.getContext('2d');let gr=g.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(255,225,160,1)');gr.addColorStop(0.35,'rgba(255,190,90,.45)');gr.addColorStop(1,'rgba(255,180,80,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(cv)})();
+}
+function tMat(tex,c,rough){return new THREE.MeshStandardMaterial({map:tex,color:c||0xffffff,roughness:rough==null?.85:rough,metalness:0})}
+function tBox(x,y,z,w,h,d,tex,c,parent,solid){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),tMat(tex,c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);if(solid)addSolid(x,z,w/2,d/2,y+h/2);return m}
+function dome(x,y,z,r,c,gold){let m=new THREE.Mesh(new THREE.SphereGeometry(r,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:.45,metalness:.25}));m.position.set(x,y,z);m.castShadow=true;scene.add(m);let ring=new THREE.Mesh(new THREE.TorusGeometry(r*.99,.14,8,24),new THREE.MeshStandardMaterial({color:0xC9A227,roughness:.3,metalness:.7}));ring.rotation.x=Math.PI/2;ring.position.set(x,y+.1,z);scene.add(ring);let fin=cyl(x,y+r+.7,z,.09,1.4,0xC9A227);fin.material.metalness=.8;fin.material.roughness=.25;let tip=new THREE.Mesh(new THREE.SphereGeometry(.28,10,10),new THREE.MeshStandardMaterial({color:0xFFD60A,emissive:0x92600A,metalness:.6,roughness:.3}));tip.position.set(x,y+r+1.5,z);scene.add(tip);return m}
+/* Ram Mandir reference: tall ribbed shikhara, tiered pyramidal roof, domed chhatri pavilions */
+function shikhara(x,z,baseY,h,r){
+ let g=new THREE.Group();g.position.set(x,baseY,z);
+ let drum=new THREE.Mesh(new THREE.CylinderGeometry(r*1.25,r*1.4,1.6,14),tMat(TEX.marble));drum.position.y=.8;drum.castShadow=true;g.add(drum);
+ let seg=7;for(let i=0;i<seg;i++){let t=i/seg,rr=r*(1-t*.62)*(1+Math.sin(t*Math.PI)*.06);let s=new THREE.Mesh(new THREE.CylinderGeometry(rr*.92,rr,h/seg+.12,14),tMat(TEX.marble,0xFFF9EA));s.position.y=1.6+(i+.5)*(h/seg);s.castShadow=true;g.add(s);let ring=new THREE.Mesh(new THREE.TorusGeometry(rr,.07,6,20),tMat(TEX.sand,0xEAD9AE));ring.rotation.x=Math.PI/2;ring.position.y=1.6+i*(h/seg);g.add(ring)}
+ // small arched windows up the tower (dark niches with gold arch trim)
+ [0,Math.PI/2,Math.PI,-Math.PI/2].forEach(a=>{for(let i=0;i<2;i++){let wy=3.4+i*3.4,wr=r*(1-(wy/h)*.55)*1.02;let win=new THREE.Mesh(new THREE.BoxGeometry(.55,1,.08),new THREE.MeshStandardMaterial({color:0x3A2E1E,roughness:.6}));win.position.set(Math.sin(a)*wr,wy,Math.cos(a)*wr);win.rotation.y=a;g.add(win);let ar=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,5,10,Math.PI),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.6,roughness:.35}));ar.position.set(Math.sin(a)*(wr+.03),wy+.5,Math.cos(a)*(wr+.03));ar.rotation.y=a;g.add(ar)}});
+ let neck=new THREE.Mesh(new THREE.CylinderGeometry(r*.34,r*.42,1,12),tMat(TEX.marble));neck.position.y=1.6+h+.5;g.add(neck);
+ let kal=new THREE.Mesh(new THREE.SphereGeometry(r*.3,10,8),new THREE.MeshStandardMaterial({color:0xFFD60A,metalness:.75,roughness:.25,emissive:0x92600A}));kal.position.y=1.6+h+1.25;g.add(kal);
+ let spike=new THREE.Mesh(new THREE.ConeGeometry(.12,1.1,8),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.8,roughness:.25}));spike.position.y=1.6+h+2;g.add(spike);
+ scene.add(g);return g;
+}
+function tieredRoof(x,y,z,w,d,levels){
+ let g=new THREE.Group();g.position.set(x,y,z);
+ for(let i=0;i<levels;i++){let t=i/levels;let lvl=new THREE.Mesh(new THREE.BoxGeometry(w*(1-t*.68),.62,d*(1-t*.68)),tMat(TEX.sand,i%2?0xFFF3D6:0xF7E3B0));lvl.position.y=i*.6+.31;lvl.castShadow=true;g.add(lvl);let trim=new THREE.Mesh(new THREE.BoxGeometry(w*(1-t*.68)+.22,.12,d*(1-t*.68)+.22),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.55,roughness:.4}));trim.position.y=i*.6+.6;g.add(trim)}
+ let fin=new THREE.Mesh(new THREE.ConeGeometry(.5,1,8),new THREE.MeshStandardMaterial({color:0xFFD60A,metalness:.7,roughness:.3,emissive:0x92600A}));fin.position.y=levels*.6+.6;g.add(fin);
+ scene.add(g);return g;
+}
+function chhatri(x,z,baseY,s){
+ s=s||1;let g=new THREE.Group();g.position.set(x,baseY,z);
+ [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]].forEach(c=>{let p=new THREE.Mesh(new THREE.CylinderGeometry(.11*s,.13*s,1.7*s,8),tMat(TEX.marble));p.position.set(c[0]*s,.85*s,c[1]*s);p.castShadow=true;g.add(p)});
+ let slab=new THREE.Mesh(new THREE.BoxGeometry(2.3*s,.22*s,2.3*s),tMat(TEX.marble));slab.position.y=1.8*s;g.add(slab);
+ let dm=new THREE.Mesh(new THREE.SphereGeometry(1.05*s,14,9,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xFFF6E0,roughness:.5,metalness:.15}));dm.position.y=1.9*s;dm.castShadow=true;g.add(dm);
+ let ring=new THREE.Mesh(new THREE.TorusGeometry(1.03*s,.06*s,6,18),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.65,roughness:.35}));ring.rotation.x=Math.PI/2;ring.position.y=1.92*s;g.add(ring);
+ let tip=new THREE.Mesh(new THREE.SphereGeometry(.17*s,8,8),new THREE.MeshStandardMaterial({color:0xFFD60A,metalness:.7,roughness:.3,emissive:0x92600A}));tip.position.y=3.05*s;g.add(tip);
+ scene.add(g);return g;
+}
+function pineTree(x,z,s){
+ s=s||1;let g=new THREE.Group();g.position.set(x,groundHeightAt(x,z),z);
+ let tr=new THREE.Mesh(new THREE.CylinderGeometry(.14*s,.2*s,1.4*s,6),tMat(TEX.wood));tr.position.y=.7*s;g.add(tr);
+ [1.9,1.35,.85].forEach((r,i)=>{let c=new THREE.Mesh(new THREE.ConeGeometry(r*s,1.9*s,9),new THREE.MeshStandardMaterial({map:TEX.leaf,color:i?0xB9C8A4:0x93A884,roughness:1}));c.position.y=(1.6+i*.95)*s;c.castShadow=true;g.add(c)});
+ scene.add(g);return g;
+}
+function roundTree(x,z,s){
+ s=s||1;let g=new THREE.Group();g.position.set(x,groundHeightAt(x,z),z);
+ let tr=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.24*s,1.6*s,6),tMat(TEX.wood));tr.position.y=.8*s;g.add(tr);
+ let c=new THREE.Mesh(new THREE.SphereGeometry(1.45*s,9,7),new THREE.MeshStandardMaterial({map:TEX.leaf,color:0xC4D4AE,roughness:1}));c.position.y=2.5*s;c.scale.y=.85;c.castShadow=true;g.add(c);
+ scene.add(g);return g;
+}
+function pillar(x,z,baseY,h,r){let g=new THREE.Group();g.position.set(x,baseY,z);let b=new THREE.Mesh(new THREE.BoxGeometry(r*2.6,.5,r*2.6),tMat(TEX.marble));b.position.y=.25;g.add(b);let sh=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.15,h,12),tMat(TEX.marble));sh.position.y=.5+h/2;sh.castShadow=true;g.add(sh);let cap=new THREE.Mesh(new THREE.BoxGeometry(r*2.8,.45,r*2.8),new THREE.MeshStandardMaterial({color:0xC9A227,roughness:.35,metalness:.6}));cap.position.y=.5+h+.22;g.add(cap);scene.add(g);return g}
+function archSpan(x,y,z,w){let g=new THREE.Group();g.position.set(x,y,z);let top=new THREE.Mesh(new THREE.TorusGeometry(w/2,.32,8,18,Math.PI),tMat(TEX.sand,0xFFE9B0));top.castShadow=true;g.add(top);let trim=new THREE.Mesh(new THREE.TorusGeometry(w/2,.1,6,18,Math.PI),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.7,roughness:.3}));trim.position.z=.3;g.add(trim);scene.add(g);return g}
+function lampPost(x,z,gy){let g=new THREE.Group();g.position.set(x,gy||0,z);let p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,3.4,8),mat(0x292524));p.position.y=1.7;p.castShadow=true;g.add(p);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.34,10,10),new THREE.MeshStandardMaterial({color:0xFFE9A8,emissive:0xFFB703,emissiveIntensity:.35}));bulb.position.y=3.6;g.add(bulb);let cap2=cone(0,4,0,.55,.5,0xB45309,g);
+let glow=null; if(TEX.glow){glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xFFC46B,transparent:true,opacity:.12,depthWrite:false})); glow.scale.set(3.6,3.6,1); glow.position.y=3.6; g.add(glow)}
+scene.add(g);LAMPS.push(bulb);LAMPS_I.push({x:x,z:z,bulb:bulb,lit:true,glow:glow});return g}
+function flagPole(x,z,gy,hgt,col){let g=new THREE.Group();g.position.set(x,gy||0,z);let p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,hgt,6),mat(0x78350F));p.position.y=hgt/2;g.add(p);let sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(1.7,-.42);sh.lineTo(0,-.85);sh.lineTo(0,0);let f=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:col||0xFF5C00,side:THREE.DoubleSide,emissive:0x7C2D12,emissiveIntensity:.25}));f.position.y=hgt-.15;g.add(f);scene.add(g);FLAGS.push(f);return g}
+/* ---- REAL INTERACTIVE DOORS, GATES & LAMPS ----
+   Every door is a panel on a hinge pivot: it swings open/closed with a
+   smooth eased animation + creak sound, opens by itself when the player
+   pushes into it, and closes again once the player walks away. */
+const DOORS=[],LAMPS_I=[];
+function makeDoor(parent,x,y,z,w,h,tex,c,label,opts){
+ opts=opts||{};
+ let pivot=new THREE.Group(); pivot.position.set(x,y,z); (parent||scene).add(pivot);
+ let sgn=opts.flip?-1:1;
+ let panel=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.14),tex?tMat(tex,c):mat(c||0x6B4226));
+ panel.position.set(sgn*w/2,h/2,0); panel.castShadow=true; panel.receiveShadow=true; pivot.add(panel);
+ let band=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,0.17),new THREE.MeshStandardMaterial({color:0x3F3A33,roughness:.5,metalness:.6}));
+ band.position.set(sgn*w/2,h*0.72,0); pivot.add(band);
+ let band2=band.clone(); band2.position.y=h*0.25; pivot.add(band2);
+ let knob=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.85,roughness:.3}));
+ knob.position.set(sgn*(w-0.22),h/2,0.13); pivot.add(knob);
+ let d={pivot:pivot,cur:0,target:0,maxA:opts.angle||1.85,dir:opts.dir||1,label:label||'Door',cx:opts.cx!=null?opts.cx:x,cz:opts.cz!=null?opts.cz:z,autoT:0,snd:opts.snd||'door',solid:null};
+ if(opts.solid)d.solid=addSolid(opts.solid[0],opts.solid[1],opts.solid[2],opts.solid[3],opts.solid[4]);
+ DOORS.push(d); return d;
+}
+function toggleDoor(d,src){
+ d.target=d.target?0:1; d.autoT=0;
+ if(src==='key'){ sfx(d.snd); toast((d.target?'🚪 ':'🚪 ')+d.label+(d.target?' opened':' closed'),1300); }
+ else if(playerGroup&&Math.hypot(d.cx-playerGroup.position.x,d.cz-playerGroup.position.z)<9) sfx(d.snd);
+}
+function toggleLamp(l){
+ l.lit=!l.lit;
+ l.bulb.material.emissiveIntensity=l.lit?(isDay?0.35:1.9):0.02;
+ if(l.glow)l.glow.material.opacity=l.lit?(isDay?0.12:0.6):0;
+ sfx('lamp'); toast(l.lit?'🪔 Lamp lit — it glows against the dark':'Lamp put out',1300);
+}
+function detailedTree(x,z,s){s=s||1;let g=new THREE.Group();g.position.set(x,groundHeightAt(x,z),z);let tr=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.2*s,7),tMat(TEX.wood));tr.position.y=1.1*s;tr.castShadow=true;g.add(tr);[[0,3.4,0,1.7],[.8,2.9,.3,1.2],[-.7,3,.2,1.15]].forEach(b=>{let f=new THREE.Mesh(new THREE.SphereGeometry(b[3]*s,10,8),new THREE.MeshStandardMaterial({map:TEX.leaf,color:0xD8E2C8,roughness:1}));f.position.set(b[0]*s,b[1]*s,b[2]*s);f.castShadow=true;g.add(f)});scene.add(g);return g}
+function ayodhyaHouse(x,z,ry,walls,shop){
+ let g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+ let w=4.6,d=4.2,h=3.4+((x*7+z*13)%2);
+ let body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),tMat(TEX.plaster,walls));body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ let roof=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.7,4),tMat(TEX.roof));roof.position.y=h+.85;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
+ let dwx=x+Math.sin(ry)*(d/2+.15),dwz=z+Math.cos(ry)*(d/2+.15);
+ makeDoor(g,-0.48,0,d/2+0.04,0.96,1.9,TEX.wood,null,shop?'Shop Door':'House Door',{cx:dwx,cz:dwz});
+ archSpan(0,1.95,0,1.1);scene.children.pop();
+ let arch=new THREE.Mesh(new THREE.TorusGeometry(.55,.09,6,12,Math.PI),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.6,roughness:.35}));arch.position.set(0,1.95,d/2+.08);g.add(arch);
+ [-1.3,1.3].forEach(wx=>{let win=new THREE.Mesh(new THREE.BoxGeometry(.8,.9,.06),new THREE.MeshStandardMaterial({color:0x1E3A4C,roughness:.2,metalness:.3,emissive:0xFFB703,emissiveIntensity:.08}));win.position.set(wx,2,d/2+.05);g.add(win);LAMPS.push(win)});
+ let trim=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),new THREE.MeshStandardMaterial({color:0xC9A227,metalness:.55,roughness:.4}));trim.position.y=h+.05;g.add(trim);
+ if(shop){let aw=new THREE.Mesh(new THREE.BoxGeometry(w+.6,.08,1.6),new THREE.MeshStandardMaterial({color:(Math.abs(x)%2?0xDC2626:0x0E766E),roughness:.8}));aw.position.set(0,2.35,d/2+.85);aw.rotation.x=.28;aw.castShadow=true;g.add(aw);for(let i=0;i<3;i++){let crate=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),tMat(TEX.wood,i?0xD97706:0xF59E0B));crate.position.set(-1.4+i*1.1,.3,d/2+1);g.add(crate)}}
+ scene.add(g);addSolid(x,z,w/2+.2,d/2+.2,h);return g;
+}
 
 /* Detect software WebGL (SwiftShader / llvmpipe) — common on laptops with
    blocklisted GPUs. It renders, but at a crawl, so we start in light mode. */
@@ -220,20 +366,25 @@ function detectSoftwareGL(){
  }catch(e){return true}
 }
 function initThree(){
- scene=new THREE.Scene(); scene.background=new THREE.Color(0x87CEEB); scene.fog=new THREE.Fog(0xBFEFFF,70,210);
+ scene=new THREE.Scene(); scene.background=new THREE.Color(0xA9C6D8); scene.fog=new THREE.Fog(0xC2D2D8,70,210);
  camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,600);
  try{ renderer=new THREE.WebGLRenderer({antialias:!LIGHT,powerPreference:LIGHT?'low-power':'high-performance'}); }
  catch(e){ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'}); LIGHT=true; }
- renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(LIGHT?1:Math.min(devicePixelRatio,1.5)); renderer.shadowMap.enabled=!LIGHT; renderer.shadowMap.type=THREE.PCFShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+ renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(LIGHT?1:Math.min(devicePixelRatio,1.5)); renderer.shadowMap.enabled=!LIGHT; renderer.shadowMap.type=THREE.PCFSoftShadowMap; if(THREE.sRGBEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
  $('game').appendChild(renderer.domElement);
  let amb=new THREE.AmbientLight(0xffffff,0.85); scene.add(amb); scene.userData.amb=amb;
  scene.add(new THREE.HemisphereLight(0xBFEFFF,0x3F6212,0.5));
- let sun=new THREE.DirectionalLight(0xFFE9A8,1.6); sun.position.set(45,70,25); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120; scene.add(sun); scene.userData.sun=sun;
- let ground=new THREE.Mesh(new THREE.CylinderGeometry(115,92,4,48),mat(0x86C06C)); ground.position.y=-2; ground.receiveShadow=true; scene.add(ground);
+ let sun=new THREE.DirectionalLight(0xFFE2B0,1.45); sun.position.set(45,70,25); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120; scene.add(sun); scene.userData.sun=sun;
+ let ground=new THREE.Mesh(new THREE.CylinderGeometry(115,92,4,48),mat(0x79C94F)); ground.position.y=-2; ground.receiveShadow=true; scene.add(ground);
  let rim=new THREE.Mesh(new THREE.CylinderGeometry(92,60,10,48),mat(0xB08968)); rim.position.y=-9; scene.add(rim);
- let water=new THREE.Mesh(new THREE.CircleGeometry(320,32),new THREE.MeshStandardMaterial({color:0x38BDF8,transparent:true,opacity:.5,roughness:.3})); water.rotation.x=-Math.PI/2; water.position.y=-13; scene.add(water);
- ZONES.forEach(z=>{let d=new THREE.Mesh(new THREE.CircleGeometry(z.id==='snow'?30:34,28),new THREE.MeshStandardMaterial({color:z.color,transparent:true,opacity:.5})); d.rotation.x=-Math.PI/2; d.position.set(z.x,0.04,z.z); scene.add(d);});
+ let water=new THREE.Mesh(new THREE.CircleGeometry(320,32),new THREE.MeshStandardMaterial({color:0x2E6E8E,transparent:true,opacity:.55,roughness:.15})); water.rotation.x=-Math.PI/2; water.position.y=-13; scene.add(water);
+ ZONES.forEach(z=>{let d=new THREE.Mesh(new THREE.CircleGeometry(z.id==='snow'?30:34,28),new THREE.MeshStandardMaterial({color:z.color,transparent:true,opacity:.3})); d.rotation.x=-Math.PI/2; d.position.set(z.x,0.04,z.z); scene.add(d);});
  buildWorld();
+ ground.material=tMat(TEX.grass,0xFFFFFF);
+ // drifting dust motes — atmosphere hanging in the sunlight
+ let dn=170,dp=new Float32Array(dn*3); for(let i=0;i<dn;i++){dp[i*3]=(Math.random()-.5)*190; dp[i*3+1]=Math.random()*13+0.5; dp[i*3+2]=(Math.random()-.5)*190}
+ let dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+ let dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xFFEFC0,size:0.32,transparent:true,opacity:0.38,depthWrite:false})); scene.add(dust); scene.userData.dust=dust;
  playerGroup=new THREE.Group(); scene.add(playerGroup); rebuildPlayer();
  playerGroup.position.set(0,0,28);
  clock3=new THREE.Clock();
@@ -246,26 +397,115 @@ function initThree(){
  window.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.01,7,20)},{passive:true});
  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }
+function buildAyodhya(){
+ /* ===== AYODHYA CITY — real detailed capital on the Sarayu ===== */
+ // Stone-paved royal plaza + main street (Rajpath) running south to the ghats
+ tBox(0,0.09,16,34,0.18,34,TEX.stone,0xE7DCC0);
+ tBox(0,0.1,31,7,0.2,16,TEX.stone,0xD9C9A3);
+ let carpet=tBox(0,0.16,24,3.4,0.06,20,null,0x9F1239); carpet.material.roughness=.95;
+ // ---- Shri Ram Temple-Palace at (0,6): Ram Mandir reference — pale sandstone, stepped plinth, shikhara, tiered roofs, chhatris ----
+ // wide stepped plinth (jagati) with stairs on south + east + west sides, like the reference
+ tBox(0,0.25,6,27,0.5,20,TEX.stone,0xEFE3C2); tBox(0,0.55,6,24.5,0.35,17.5,TEX.stone,0xF5EAD0);
+ for(let i=0;i<4;i++){tBox(0,0.15+i*0.22,17.6-i*0.8,9,0.3,0.85,TEX.stone,0xEFE3C2); tBox(14.6-i*0.8,0.15+i*0.22,6,0.85,0.3,8,TEX.stone,0xEFE3C2); tBox(-14.6+i*0.8,0.15+i*0.22,6,0.85,0.3,8,TEX.stone,0xEFE3C2)}
+ tBox(0,0.6,6,22,1.2,15,TEX.marble,0xFFF3D6,null,true); // platform top y=1.2
+ // palace steps (front, south side)
+ for(let i=0;i<3;i++) tBox(0,0.2+i*0.33,14.6-i*0.9,10,0.4,0.9,TEX.stone,0xEDE0BE);
+ tBox(0,4.4,4,17,6.4,10,TEX.sand,0xFFEDBE,null,true); // main hall top 7.6
+ tBox(0,7.85,4,18,0.5,11,TEX.marble,0xFFF6E0); // marble cornice
+ let goldTrim=tBox(0,7.55,4,17.6,0.28,10.6,null,0xC9A227); goldTrim.material.metalness=.7; goldTrim.material.roughness=.3;
+ // side wings
+ tBox(-11.5,3.4,5,5,4.4,8,TEX.sand,0xFFE4A8,null,true); tBox(11.5,3.4,5,5,4.4,8,TEX.sand,0xFFE4A8,null,true);
+ dome(-11.5,5.6,5,2.6,0x47796B); dome(11.5,5.6,5,2.6,0x47796B);
+ // Ram Mandir roofline: small domed pavilions + tiered pyramidal roof over the front mandapa
+ dome(-6.2,8.1,4,2.2,0xFFF6E0); dome(6.2,8.1,4,2.2,0xFFF6E0);
+ chhatri(-9.8,12,1.2,1); chhatri(9.8,12,1.2,1); chhatri(-9.8,0,1.2,1); chhatri(9.8,0,1.2,1);
+ tieredRoof(0,8.1,10.6,9,4.5,5);
+ // THE SHIKHARA — tall curved ribbed tower over the sanctum (north end of the hall), gold kalasha on top
+ shikhara(0,0.5,7.9,11.5,3.1);
+ flagPole(0,0.5,21.6,2.6,0xFF5C00);
+ // pillared front portico (6 marble pillars + arches + gold capitals) facing the plaza
+ [-7.5,-4.5,-1.5,1.5,4.5,7.5].forEach(px=>pillar(px,10.6,1.2,5.6,0.42));
+ tBox(0,7.3,10.6,17,0.55,1.6,TEX.sand,0xFFEDBE);
+ for(let i=0;i<5;i++) archSpan(-6+i*3,6.35,11.45,2.4);
+ // palace doorway: REAL double temple doors on hinges — they swing open together
+ tBox(0,3.1,9.02,3.1,4.1,0.22,null,0x2A1E12);
+ tBox(0,5.35,9.1,3.5,0.35,0.4,TEX.sand,0xEAD9AE);
+ makeDoor(null,-1.3,1.2,9.16,1.3,3.8,TEX.wood,0x9A6A33,'Temple Doors',{cx:0,cz:9.6,dir:1,angle:2.0,snd:'gate'});
+ makeDoor(null,1.3,1.2,9.16,1.3,3.8,TEX.wood,0x9A6A33,'Temple Doors',{cx:0,cz:9.6,dir:-1,flip:true,angle:2.0,snd:'gate'});
+ [-5.5,-3,3,5.5].forEach(wx=>{let win=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.6,.1),new THREE.MeshStandardMaterial({color:0x2B4A5E,emissive:0xFFB703,emissiveIntensity:.15,roughness:.2}));win.position.set(wx,4.6,9.12);scene.add(win);LAMPS.push(win)});
+ flagPole(0,10.6,11.3,2.2,0xFF5C00); FLAGS[FLAGS.length-1].scale.set(1.4,1.4,1);
+ // palace garden walls + torana gateway on Rajpath
+ tBox(-13,1,16,0.5,2,12,TEX.sand,0xF5D98B); tBox(13,1,16,0.5,2,12,TEX.sand,0xF5D98B);
+ pillar(-2.6,22,0,4.6,0.34); pillar(2.6,22,0,4.6,0.34); tBox(0,5.6,22,7,0.7,1,TEX.sand,0xFFEDBE); archSpan(0,4.9,22.6,4.4);
+ // REAL torana city gate — two wooden leaves that block the Rajpath until opened
+ makeDoor(null,-2.6,0,22,2.6,3.4,TEX.wood,0x8A5A2B,'City Gate',{cx:0,cz:22,dir:1,snd:'gate',solid:[-1.3,22,1.35,0.5,3.4]});
+ makeDoor(null,2.6,0,22,2.6,3.4,TEX.wood,0x8A5A2B,'City Gate',{cx:0,cz:22,dir:-1,flip:true,snd:'gate',solid:[1.3,22,1.35,0.5,3.4]});
+ // ---- Streets of houses & shops (east + west lanes, clear of plaza centre & Rajpath) ----
+ const houseDefs=[
+  [-15,12,Math.PI/2,0xFFF1C9,false],[-15,20,Math.PI/2,0xFFE0B2,true],[-15,27,Math.PI/2,0xE7F5D8,false],
+  [15,12,-Math.PI/2,0xFFE0B2,false],[15,20,-Math.PI/2,0xFFF1C9,true],[15,27,-Math.PI/2,0xFDE8E8,false],
+  [-10,33,Math.PI/3,0xFFF7CC,true],[10,33,-Math.PI/3,0xFFF1C9,true],
+  [-21,18,Math.PI/2,0xE0F2FE,false],[21,18,-Math.PI/2,0xFFF7CC,false],
+  [-15,-4,Math.PI/2,0xFFE4B5,false],[15,-4,-Math.PI/2,0xFFF1C9,false]
+ ];
+ houseDefs.forEach(hd=>ayodhyaHouse(hd[0],hd[1],hd[2],hd[3],hd[4]));
+ // market stalls along Rajpath
+ [-5.6,5.6].forEach((sx,si)=>{let st=new THREE.Group();st.position.set(sx,0,26+si*3);let top=new THREE.Mesh(new THREE.BoxGeometry(3.4,.1,2.4),new THREE.MeshStandardMaterial({color:si?0xFF5C00:0x0E766E,roughness:.85}));top.position.y=2.3;top.rotation.z=si?.12:-.12;top.castShadow=true;st.add(top);[[-1.5,-1],[1.5,-1],[-1.5,1],[1.5,1]].forEach(c=>{let leg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.3,6),tMat(TEX.wood));leg.position.set(c[0],1.15,c[1]);st.add(leg)});let counter=new THREE.Mesh(new THREE.BoxGeometry(3,0.9,1.8),tMat(TEX.wood));counter.position.y=.6;st.add(counter);for(let i=0;i<4;i++){let fruit=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),mat([0xF59E0B,0xDC2626,0x84CC16,0xFACC15][i]));fruit.position.set(-1.1+i*.72,1.25,.3);st.add(fruit)}scene.add(st)});
+ // lamps lining plaza, Rajpath and ghats
+ [[-9,14],[9,14],[-9,24],[9,24],[-3.4,30],[3.4,30],[-12,6],[12,6],[-5,36],[5,36]].forEach(l=>lampPost(l[0],l[1],0.15));
+ // trees in palace gardens + streets
+ [[-12,10],[12,10],[-12,26],[12,26],[-19,24],[19,24],[-6,-2],[6,-2]].forEach((t,i)=>detailedTree(t[0],t[1],0.9+(i%3)*0.25));
+ // flags on houses / gateway
+ flagPole(-15,15.5,4.6,2.6,0xFF5C00); flagPole(15,15.5,4.6,2.6,0xFACC15); flagPole(-2.6,22,5.9,1.8,0xFF5C00); flagPole(2.6,22,5.9,1.8,0xFF5C00);
+ /* ---- Sarayu River + Ghats (south, z 36→50) ---- */
+ // stepped ghats descending to the water
+ for(let i=0;i<5;i++){tBox(0,0.55-i*0.28,37.5+i*1.15,30-i*1.2,0.5,1.3,TEX.stone,0xD8C9A3,null,true)}
+ // ghat side temples (small shikharas) + lamps + flags
+ [-13,13].forEach(tx=>{tBox(tx,1.1,37,3.4,2.2,3,TEX.sand,0xFFE9B0,null,true);cone(tx,3.4,37,1.9,2.4,0xB45309);dome(tx,2.2,37,0.001,0xFFF3D6);flagPole(tx,38.6,2.2,2.2,0xFF5C00);makeDoor(null,tx-0.55,0,38.56,1.1,1.9,TEX.wood,null,'Ghat Temple Door',{cx:tx,cz:38.7})});
+ // animated river water — wide plane with moving canvas texture
+ waterTex=TEX.water;
+ let wm=new THREE.Mesh(new THREE.PlaneGeometry(120,17),new THREE.MeshStandardMaterial({map:waterTex,color:0x7FA8BC,transparent:true,opacity:.92,roughness:.1,metalness:.15}));
+ wm.rotation.x=-Math.PI/2; wm.position.set(0,-0.35,47); wm.receiveShadow=true; scene.add(wm); waterMesh=wm;
+ // far bank: sand + tree line
+ tBox(0,0.1,57.5,120,0.5,4,null,0xE7C98A);
+ for(let i=0;i<8;i++) detailedTree(-42+i*12,59,1.1);
+ /* ---- Landscape (river-forest reference): rocky banks, rapids, dense trees, rolling green hills ---- */
+ // grey-brown rocks along both river banks + a small rocky islet mid-river
+ [[-24,42.5],[-14,43],[18,42.5],[27,43.5],[-20,54],[8,54.5],[24,54],[-4,47],[30,48]].forEach((r,i)=>{let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+(i%3)*.3,0),new THREE.MeshStandardMaterial({color:i%2?0x8D8578:0x6B6257,roughness:1}));rock.position.set(r[0],0.1,r[1]);rock.rotation.set(i,i*2,i*.5);rock.castShadow=true;scene.add(rock)});
+ // white rapids foam patches drifting on the water surface
+ for(let i=0;i<7;i++){let foam=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.7),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.55}));foam.rotation.x=-Math.PI/2;foam.rotation.z=i*.8;foam.position.set(-36+i*11,-0.28,44+(i%3)*3);scene.add(foam);if(!scene.userData.foams)scene.userData.foams=[];scene.userData.foams.push(foam)}
+ // dense round-canopy + pine forest ring around Ayodhya and along the far bank
+ const grove=[[-26,8],[-28,20],[-25,32],[26,6],[28,20],[25,33],[-24,-8],[24,-8],[-34,26],[34,28],[-18,52],[20,52.5],[-30,50],[32,51],[-38,12],[38,14]];
+ grove.forEach((t,i)=>{if(i%3===2)pineTree(t[0],t[1],1+((i*7)%3)*.2);else roundTree(t[0],t[1],.95+((i*5)%3)*.22)});
+ // soft rolling green hills on the horizon (flattened domes of grass)
+ [[-44,-20,16],[44,-24,18],[-48,34,14],[48,36,15],[0,-34,20]].forEach(h=>{let hill=new THREE.Mesh(new THREE.SphereGeometry(h[2],14,9),new THREE.MeshStandardMaterial({map:TEX.grass,color:0xC9D2AC,roughness:1}));hill.scale.y=.32;hill.position.set(h[0],0,h[1]);scene.add(hill);pineTree(h[0]+4,h[1]+3,1.2);roundTree(h[0]-5,h[1]-2,1.1)});
+ // two wooden boats on the Sarayu
+ [[-9,45],[11,49]].forEach((b,bi)=>{let boat=new THREE.Group();boat.position.set(b[0],0.05,b[1]);boat.rotation.y=bi?-.4:.3;let hull=new THREE.Mesh(new THREE.BoxGeometry(4.6,.7,1.5),tMat(TEX.wood));hull.castShadow=true;boat.add(hull);let bow=new THREE.Mesh(new THREE.ConeGeometry(.75,1.4,4),tMat(TEX.wood));bow.rotation.z=-Math.PI/2;bow.position.set(2.9,.1,0);boat.add(bow);let can=new THREE.Mesh(new THREE.ConeGeometry(1,1,4),tMat(TEX.roof,0xF59E0B));can.position.set(-.4,1.15,0);boat.add(can);let pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.2,6),tMat(TEX.wood));pole.position.set(-.4,.6,0);boat.add(pole);scene.add(boat);boat.userData.isBoat=true;if(!scene.userData.boats)scene.userData.boats=[];scene.userData.boats.push(boat)});
+}
 function buildWorld(){
- // Ayodhya - palace + houses
- for(let i=0;i<7;i++){let a=i/7*Math.PI*2,hx=Math.cos(a)*14,hz=18+Math.sin(a)*10; box(hx,2,hz,4,4,4, i%2?0xFFF7CC:0xFFE4B5,null,true); cone(hx,5.2,hz,3.2,2.6,0xB45309)}
- box(0,4,10,10,8,6,0xFFFBEB,null,true); cone(0,10,10,7,4,0xD97706); cyl(0,13,10,0.5,4,0xC9A227);
- let flag=box(0,15.4,10,1.6,0.9,0.08,0xFF5C00); flag.material.side=THREE.DoubleSide;
- box(-8,0.3,34,16,0.6,5,0x60A5FA); // Sarayu river strip
- // Jungle temple
- box(-68,3,52,12,6,10,0x78716C,null,true); box(-68,7.5,52,9,3,7,0x57534E,null,true); cone(-68,11,52,6,4,0x365314);
- for(let i=0;i<14;i++){let x=-68+(Math.random()-.5)*46,z=52+(Math.random()-.5)*36; cyl(x,3,z,.5,6,0x92400E); cone(x,7.5,z,3,4,0x15803D)}
- // Desert fort
- box(68,4,50,18,8,4,0xB45309,null,true); box(68,4,62,18,8,4,0x92400E,null,true); box(59,4,56,4,8,12,0xB45309,null,true); box(77,4,56,4,8,12,0xB45309,null,true); cyl(59,7,48,2,6,0x78350F); cyl(77,7,48,2,6,0x78350F);
+ initTextures();
+ initRealTextures();
+ buildAyodhya();
+ // Jungle temple — weathered stone, with a real swinging temple door
+ tBox(-68,3,52,12,6,10,TEX.stone,0xB4A88F,null,true); tBox(-68,7.5,52,9,3,7,TEX.stone,0x9A8F78,null,true); cone(-68,11,52,6,4,0x44542E);
+ makeDoor(null,-69,0,57.06,2,3.6,TEX.wood,0x5B4632,'Jungle Temple Door',{cx:-68,cz:57.3,snd:'gate'});
+ for(let i=0;i<14;i++){let x=-68+(Math.random()-.5)*46,z=52+(Math.random()-.5)*36; cyl(x,3,z,.5,6,0x92400E); cone(x,7.5,z,3,4,0x466E33)}
+ // Desert fort — red sandstone, with a real double fort gate at the entrance
+ tBox(68,4,50,18,8,4,TEX.sand,0xC98A5A,null,true); tBox(68,4,62,18,8,4,TEX.sand,0xBE7F4E,null,true); tBox(59,4,56,4,8,12,TEX.sand,0xC98A5A,null,true); tBox(77,4,56,4,8,12,TEX.sand,0xC98A5A,null,true); cyl(59,7,48,2,6,0x78350F); cyl(77,7,48,2,6,0x78350F);
+ box(65.2,2.2,47,0.6,4.4,0.6,0x8A5A30); box(70.8,2.2,47,0.6,4.4,0.6,0x8A5A30); box(68,4.6,47,6.4,0.5,0.7,0x8A5A30);
+ makeDoor(null,65.5,0,47,2.5,3.6,TEX.wood,0x7C4A21,'Fort Gate',{cx:68,cz:47,dir:1,snd:'gate',solid:[66.75,47,1.3,0.5,3.6]});
+ makeDoor(null,70.5,0,47,2.5,3.6,TEX.wood,0x7C4A21,'Fort Gate',{cx:68,cz:47,dir:-1,flip:true,snd:'gate',solid:[69.25,47,1.3,0.5,3.6]});
  for(let i=0;i<8;i++) cone(68+(Math.random()-.5)*40,1.2,52+(Math.random()-.5)*30,3,2.5,0xFDE68A);
  // Snow mountain (walkable slope via groundHeightAt cones)
  cone(-62,9,-62,26,18,0xE5E7EB); cone(-62,15.5,-62,13,9,0xFFFFFF); cone(-48,4,-48,9,8,0xCBD5E1);
- for(let i=0;i<6;i++){let x=-62+(Math.random()-.5)*30,z=-62+(Math.random()-.5)*30; cone(x,groundHeightAt(x,z)+1.5,z,1.4,3,0x166534)}
- // Final temple - dark, boss waits in front
- box(58,5,-62,14,10,12,0x292524,null,true); cone(58,13,-62,9,6,0x7F1D1D);
+ for(let i=0;i<6;i++){let x=-62+(Math.random()-.5)*30,z=-62+(Math.random()-.5)*30; cone(x,groundHeightAt(x,z)+1.5,z,1.4,3,0x2E5A3C)}
+ // Final temple - dark stone, boss waits in front; real double doors behind the seal
+ tBox(58,5,-62,14,10,12,TEX.stone,0x6E675C,null,true); cone(58,13,-62,9,6,0x5E1F1A);
+ makeDoor(null,56.4,0,-55.82,1.6,4.6,TEX.wood,0x4A3220,'Final Temple Doors',{cx:58,cz:-55.4,dir:1,angle:2.0,snd:'gate'});
+ makeDoor(null,59.6,0,-55.82,1.6,4.6,TEX.wood,0x4A3220,'Final Temple Doors',{cx:58,cz:-55.4,dir:-1,flip:true,angle:2.0,snd:'gate'});
  let seal=box(58,3,-55.4,8,6,0.6,0xFFD60A); seal.material.transparent=true; seal.material.opacity=.7; seal.material.emissive=new THREE.Color(0xB45309); scene.userData.seal=seal;
  // Decor trees across map
- for(let i=0;i<46;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180; if(Math.hypot(x,z-18)<18) continue; let gy=groundHeightAt(x,z); cyl(x,gy+1.2,z,.25,2.4,0x92400E); cone(x,gy+3.4,z,1.6,2.6,0x16A34A)}
+ for(let i=0;i<46;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180; if(Math.hypot(x,z-18)<18) continue; let gy=groundHeightAt(x,z); cyl(x,gy+1.2,z,.25,2.4,0x92400E); cone(x,gy+3.4,z,1.6,2.6,0x4A7038)}
  // Waypoints
  ZONES.forEach(z=>{let wx=z.x+8,wz=z.z+8,gy=groundHeightAt(wx,wz); let g=new THREE.Group(); g.position.set(wx,gy,wz); cyl(0,2.5,0,.7,5,0xC9A227,g); addSolid(wx,wz,0.85,0.85,gy+5); let orb=new THREE.Mesh(new THREE.SphereGeometry(1,14,14),new THREE.MeshBasicMaterial({color:0x22D3EE})); orb.position.y=5.8; g.add(orb); g.userData.orb=orb; scene.add(g); z.obj=g; waypointsState[z.id]= z.id==='ayodhya'; });
  // Shard puzzles: 3 pillars each, clear of buildings
@@ -283,7 +523,12 @@ function buildWorld(){
    let beam=cyl(s.x,groundHeightAt(s.x,s.z)+10,s.z,.25,20,0xFFD60A); beam.material.transparent=true; beam.material.opacity=.32; beam.material.depthWrite=false;
  });
  // Chests 8 hidden
- [[10,38],[-40,30],[-82,66],[40,66],[82,38],[-30,-30],[-78,-80],[30,-38]].forEach(p=>{let gy=groundHeightAt(p[0],p[1]); let c=box(p[0],gy+0.6,p[1],1.8,1.2,1.2,0x92400E); c.userData={isChest:true,opened:false,x:p[0],z:p[1]}; box(p[0],gy+1.3,p[1],1.9,.25,1.3,0xC9A227); chests.push(c);});
+ [[10,38],[-40,30],[-82,66],[40,66],[82,38],[-30,-30],[-78,-80],[30,-38]].forEach(p=>{let gy=groundHeightAt(p[0],p[1]); let grp=new THREE.Group(); grp.position.set(p[0],gy,p[1]); scene.add(grp);
+  let base=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,1.2),tMat(TEX.wood,0xA9743F)); base.position.y=0.55; base.castShadow=true; base.receiveShadow=true; grp.add(base);
+  let trim=new THREE.Mesh(new THREE.BoxGeometry(1.86,0.14,1.26),new THREE.MeshStandardMaterial({color:0x8A6D1F,roughness:.4,metalness:.6})); trim.position.y=1.08; grp.add(trim);
+  let lidP=new THREE.Group(); lidP.position.set(0,1.12,-0.62); grp.add(lidP);
+  let lid=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.26,1.32),tMat(TEX.wood,0xC9A227)); lid.position.set(0,0.1,0.66); lid.castShadow=true; lidP.add(lid);
+  base.userData={isChest:true,opened:false,x:p[0],z:p[1],pos:grp.position,lidPivot:lidP,lidTarget:0}; chests.push(base);});
  // Enemies
  const spawns=[[-6,22,"Agni"],[8,14,"Vidyut"],[-60,48,"Vidyut"],[-76,58,"Prithvi"],[60,48,"Prithvi"],[72,58,"Vidyut"],[-54,-56,"Vidyut"],[-70,-50,"Prithvi"],[50,-54,"Prithvi"],[44,-44,"Vidyut"],[20,70,"Agni"],[-20,72,"Vidyut"]];
  spawns.forEach(s=>spawnEnemy(s[0],s[1],s[2],false));
@@ -305,7 +550,8 @@ function spawnEnemy(x,z,elem,isBoss){
  let g=new THREE.Group(); let gy=groundHeightAt(x,z); g.position.set(x,gy,z);
  let s=isBoss?2.2:1;
  let body=cyl(0,1.4*s,0,.7*s,2.2*s, isBoss?0x1F2937:0x7F1D1D,g); body.material.emissive=new THREE.Color(0x000000); body.material.emissiveIntensity=0.6;
- cyl(0,3*s,0,.45*s,.9*s,0xFCA5A5,g);
+ if(TEX.cloth){body.material.map=TEX.cloth; body.material.roughness=1; body.material.needsUpdate=true}
+ cyl(0,3*s,0,.45*s,.9*s,0xC08B64,g);
  box(.95*s,1.9*s,0,.14,1.7*s,.14,0xD1D5DB,g);
  if(isBoss){cone(-.5,3.8,0,.16,.8,0xFFD60A,g); cone(.5,3.8,0,.16,.8,0xFFD60A,g)}
  scene.add(g);
@@ -324,7 +570,7 @@ function clearAura(e){e.aura=null; if(e.auraSprite)e.auraSprite.visible=false}
 function rebuildPlayer(){
  while(playerGroup.children.length) playerGroup.remove(playerGroup.children[0]);
  let h=HEROES[state.active];
- cyl(0,1.3,0,.55,1.9,h.color,playerGroup); cyl(0,2.7,0,.38,.75,0xFDE68A,playerGroup);
+ cyl(0,1.3,0,.55,1.9,h.color,playerGroup); cyl(0,2.7,0,.38,.75,0xD9A066,playerGroup);
  if(state.active===0) box(.8,1.6,0,.12,1.8,.12,0xF97316,playerGroup);
  else if(state.active===1) box(.8,1.8,.3,.08,1.4,.08,0x38BDF8,playerGroup);
  else box(.8,1.8,.3,.08,1.4,.08,0x14B8A6,playerGroup);
@@ -332,6 +578,7 @@ function rebuildPlayer(){
  for(let i=-2;i<=2;i++){let f=cone(0,0,0,.28,1.7, i===0?0x0E766E:0x14B8A6,glide); f.rotation.z=i*.35; f.rotation.x=Math.PI; f.position.set(i*.5,3.9,-.5);}
  glide.visible=false; playerGroup.add(glide);
  playerGroup.userData.glider=glide;
+ if(TEX.cloth)playerGroup.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone(); o.material.map=TEX.cloth; o.material.roughness=1; o.material.needsUpdate=true}});
  renderChars();
 }
 
@@ -425,15 +672,44 @@ function jumpGlide(){
  if(onGround){vy=12; onGround=false; sfx('jump'); toast("Jump! Press again in the air for the Peacock Glider 🪶",1400)}
  else {gliding=!gliding; if(playerGroup.userData.glider) playerGroup.userData.glider.visible=gliding; if(gliding&&state.stam<8){gliding=false; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=false; toast("Too tired to glide — stamina low!")} else toast(gliding?"🪶 Peacock Feather Glider OPEN — steer with WASD, you drift forward":"Glider closed",1300)}
 }
+/* ---- Unified interaction: one nearest-target system drives the on-screen
+   prompt AND the E key / Interact button, so what you see is what E does. ---- */
+let curInteract=null;
+function lightPillar(p){
+ p.userData.on=true; p.material=mat(0xFFD60A); p.material.emissive=new THREE.Color(0x92600A); let grp=p.userData.grp; grp.active++; toast(`🧩 Puzzle pillar ${grp.active} / 3 lit in this temple`); burst(p.position,0xFFD60A,10); sfx('pickup');
+ if(grp.active>=3 && !grp.done){grp.done=true; let s=shards[grp.shardIdx]; s.visible=true; toast(`✨ Puzzle solved! The Divine Shard appears — walk to it to collect it!`,3600); sfx('shard')}
+ updateObjectives();
+}
+function openChest(c){
+ c.userData.opened=true; c.userData.lidTarget=-1.9; c.material=tMat(TEX.wood,0xE8B93B);
+ let gain=40+Math.floor(Math.random()*40); state.coins+=gain; state.chests++; state.score+=75;
+ toast(`🎁 Hidden chest opened! +${gain} 🪙 • ${state.chests}/8 chests`); sfx('chest'); burst(c.userData.pos,0xFFD60A,14); updateHUD();
+}
+function nearestInteract(){
+ if(!playerGroup)return null;
+ let px=playerGroup.position.x,pz=playerGroup.position.z,py=playerGroup.position.y;
+ let best=null,bd=1e9;
+ function cand(d,label,run){if(d<bd){bd=d;best={label:label,run:run}}}
+ DOORS.forEach(d=>{let dist=Math.hypot(d.cx-px,d.cz-pz); if(dist<3.8)cand(dist,(d.target?'Close ':'Open ')+d.label,()=>toggleDoor(d,'key'))});
+ LAMPS_I.forEach(l=>{let dist=Math.hypot(l.x-px,l.z-pz); if(dist<3.2)cand(dist,(l.lit?'Put Out the ':'Light the ')+'Lamp',()=>toggleLamp(l))});
+ for(let p of pillars){ if(!p.userData.on){let dist=Math.hypot(p.position.x-px,p.position.z-pz); if(dist<4.2&&Math.abs(p.position.y-py)<6)cand(dist,'Light the Puzzle Pillar',()=>lightPillar(p))}}
+ for(let c of chests){ if(!c.userData.opened){let dist=Math.hypot(c.userData.x-px,c.userData.z-pz); if(dist<4)cand(dist,'Open the Chest',()=>openChest(c))}}
+ for(let z of ZONES){ let dist=Math.hypot(z.x+8-px,z.z+8-pz); if(dist<5)cand(dist,waypointsState[z.id]?'Check the Waypoint':'Activate the Waypoint',()=>{ if(!waypointsState[z.id]){waypointsState[z.id]=true; toast(`🌀 Waypoint unlocked: ${z.name} — teleport anytime from the Quest panel`); sfx('teleport'); renderWaypoints()} else toast(`🌀 ${z.name} waypoint — already active`) })}
+ let sd=Math.hypot(58-px,-55-pz); if(sd<7)cand(sd,'Touch the Final Temple Seal',()=>{ if(state.shards<5) toast(`🔒 Final Temple sealed — need ${5-state.shards} more Divine Shards`); else toast(`🔓 Seal broken! Kaalasura waits in front of the temple!`) });
+ return best;
+}
+function updatePrompt(){
+ let el=$('prompt'); if(!el)return;
+ if(!started){el.style.display='none'; return}
+ curInteract=nearestInteract();
+ if(curInteract){ el.innerHTML=document.body.classList.contains('touch')?('🙏 Tap <b>INTERACT</b> to '+curInteract.label):('⌨️ Press <b>E</b> to '+curInteract.label); el.style.display='block'; }
+ else el.style.display='none';
+}
 function interact(){
  if(!started)return;
- let px=playerGroup.position.x,pz=playerGroup.position.z,py=playerGroup.position.y;
- for(let p of pillars){ if(!p.userData.on && Math.hypot(p.position.x-px,p.position.z-pz)<4.2 && Math.abs(p.position.y-py)<6){ p.userData.on=true; p.material=mat(0xFFD60A); p.material.emissive=new THREE.Color(0x92600A); let grp=p.userData.grp; grp.active++; toast(`🧩 Puzzle pillar ${grp.active} / 3 lit in this temple`); burst(p.position,0xFFD60A,10); sfx('pickup');
-   if(grp.active>=3 && !grp.done){grp.done=true; let s=shards[grp.shardIdx]; s.visible=true; toast(`✨ Puzzle solved! The Divine Shard appears — walk to it to collect it!`,3600); sfx('shard')} updateObjectives(); return}}
- for(let c of chests){ if(!c.userData.opened && Math.hypot(c.userData.x-px,c.userData.z-pz)<4){c.userData.opened=true; c.material=mat(0xFFD60A); let gain=40+Math.floor(Math.random()*40); state.coins+=gain; state.chests++; state.score+=75; toast(`🎁 Hidden chest opened! +${gain} 🪙 • ${state.chests}/8 chests`); sfx('chest'); burst(c.position,0xFFD60A,14); updateHUD(); return}}
- for(let z of ZONES){ if(Math.hypot(z.x+8-px,z.z+8-pz)<5){ if(!waypointsState[z.id]){waypointsState[z.id]=true; toast(`🌀 Waypoint unlocked: ${z.name} — teleport anytime from the Quest panel`); sfx('teleport'); renderWaypoints()} else toast(`🌀 ${z.name} waypoint — already active`); return}}
- if(Math.hypot(58-px,-55-pz)<7){ if(state.shards<5) toast(`🔒 Final Temple sealed — need ${5-state.shards} more Divine Shards`); else toast(`🔓 Seal broken! Kaalasura waits in front of the temple!`); return}
- toast("Nothing here — look for grey pillars 🧩, chests 🎁, waypoints 🌀 or shards 💎");
+ let it=nearestInteract();
+ if(it){it.run(); return}
+ toast("Nothing here — look for doors 🚪, gates, lamps 🪔, pillars 🧩, chests 🎁, waypoints 🌀 or shards 💎");
 }
 function teleport(id){
  let z=ZONES.find(x=>x.id===id); if(!z||!playerGroup)return;
@@ -441,9 +717,9 @@ function teleport(id){
  playerGroup.position.set(z.x,groundHeightAt(z.x,z.z+2),z.z+2); vy=0; onGround=true; gliding=false; if(playerGroup.userData.glider)playerGroup.userData.glider.visible=false;
  sfx('teleport'); toast(`🌀 Teleported to ${z.name}`);
 }
-function toggleDay(){if(!scene)return; isDay=!isDay; scene.background=new THREE.Color(isDay?0x87CEEB:0x0F172A); scene.fog.color=new THREE.Color(isDay?0xBFEFFF:0x1E293B); scene.userData.sun.intensity=isDay?1.6:0.4; scene.userData.amb.intensity=isDay?0.85:0.45; $('clock').textContent=isDay?"☀️ Day":"🌙 Night"; toast(isDay?"☀️ Dawn over Bharatvarsha":"🌙 Night falls — the shard beacons glow brighter")}
+function toggleDay(){if(!scene)return; isDay=!isDay; scene.background=new THREE.Color(isDay?0xA9C6D8:0x0D1522); scene.fog.color=new THREE.Color(isDay?0xC2D2D8:0x1B2735); scene.fog.near=isDay?70:45; scene.fog.far=isDay?210:150; scene.userData.sun.intensity=isDay?1.45:0.3; scene.userData.sun.color.setHex(isDay?0xFFE2B0:0x93C5FD); scene.userData.amb.intensity=isDay?0.85:0.5; LAMPS.forEach(l=>{if(l.material&&l.material.emissiveIntensity!==undefined)l.material.emissiveIntensity=isDay?0.15:1.6}); LAMPS_I.forEach(l=>{if(l.glow)l.glow.material.opacity=l.lit?(isDay?0.12:0.6):0}); if(waterMesh)waterMesh.material.color.setHex(isDay?0x7FA8BC:0x16324A); $('clock').textContent=isDay?"☀️ Day":"🌙 Night"; toast(isDay?"☀️ Dawn over Bharatvarsha — the Sarayu sparkles":"🌙 Night falls — Ayodhya's lamps glow along the ghats")}
 function toggleQuest(){let q=$('questPanel'); q.classList.toggle('on')}
-function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E (pillars, chests, waypoints)<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
+function showHelp(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<h2 style="font-family:Marcellus,serif;font-size:30px;margin:6px 0">Controls & Demo Script</h2><div style="text-align:left;font-size:14px;line-height:1.8"><b>Move:</b> WASD / Arrow keys / Phone joystick • <b>Look:</b> Drag mouse or finger • <b>Sprint:</b> Shift (uses stamina)<br><b>Jump:</b> Space • <b>Glide:</b> Space again in air (Peacock Glider) • <b>Climb:</b> Walk into a pillar, wall or roof — you scale it (uses stamina)<br><b>Attack:</b> F or Attack button • <b>Ability:</b> Q • <b>Interact:</b> E — doors &amp; gates swing open on their hinges, light pillars, open chests, light lamps, activate waypoints. Walk into a door to push it open<br><b>Switch:</b> 1 = Aarav 🔥, 2 = Meera 💧, 3 = Vayu 💨<br><b>Reactions:</b> Hit an Asura (it glows with your element), switch hero, hit again within 4.5s.<br><br><b>Judge demo (2 min):</b> 1) Fight an Asura in Ayodhya, switch hero mid-fight for a Reaction 2) Light the 3 pillars south of the palace → collect Shard 1 3) Walk to a waypoint, teleport from the Quest panel 4) Climb the snow peak and glide down 5) Show the Final Temple seal — it needs all 5 Shards.</div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="margin-top:14px;width:100%">Close</button>`}
 function victory(){$('overlay').style.display='flex'; $('overlayCard').innerHTML=`<div style="font-size:52px">🏆</div><h2 style="font-family:Marcellus,serif;font-size:36px;margin:6px 0">Kaalasura Defeated!</h2><p style="line-height:1.6;color:#444">The 5 Divine Shards shine again over Ayodhya. Bharatvarsha is safe — thanks to Aarav, Meera & Vayu.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0"><div style="background:#FFF7ED;border-radius:14px;padding:12px"><b>${state.score}</b><br><small>Score</small></div><div style="background:#ECFDF5;border-radius:14px;padding:12px"><b>${state.chests}/8</b><br><small>Chests</small></div><div style="background:#EFF6FF;border-radius:14px;padding:12px"><b>${state.reactions}</b><br><small>Reactions</small></div></div><button onclick="document.getElementById('overlay').style.display='none'" class="actionBtn primary" style="width:100%">Keep Exploring the World</button><button onclick="resetGame()" class="actionBtn light" style="width:100%;margin-top:8px">Play Again</button>`; reactionFX("VICTORY","Kaalasura Defeated")}
 function resetGame(){location.reload()}
 function showBootError(){
@@ -539,6 +815,23 @@ function animate(){
    });
    // particles
    for(let i=particles.length-1;i>=0;i--){let pt=particles[i]; pt.position.addScaledVector(pt.userData.v,dt); pt.userData.v.y-=9*dt; pt.userData.life-=dt; if(pt.userData.life<=0){scene.remove(pt); particles.splice(i,1)}}
+   // REAL DOORS: eased hinge swing + push-to-open + auto-close when clear
+   DOORS.forEach(d=>{
+     let dist=Math.hypot(d.cx-p.x,d.cz-p.z);
+     if(d.target===0&&dist<2.2){d.target=1; d.autoT=0; if(dist<9)sfx(d.snd)}
+     else if(d.target===1&&dist>5.5){d.autoT+=dt; if(d.autoT>3){d.target=0; d.autoT=0; if(dist<10)sfx(d.snd)}}
+     else if(d.target===1)d.autoT=0;
+     d.cur+=(d.target-d.cur)*Math.min(1,dt*3.4); if(Math.abs(d.target-d.cur)<0.003)d.cur=d.target;
+     let e2=d.cur*d.cur*(3-2*d.cur); d.pivot.rotation.y=d.dir*d.maxA*e2;
+     if(d.solid)d.solid.off=d.cur>0.45;
+   });
+   // chest lids ease open on their hinge
+   chests.forEach(c=>{if(c.userData.lidPivot){let lp=c.userData.lidPivot; lp.rotation.x+=((c.userData.lidTarget||0)-lp.rotation.x)*Math.min(1,dt*4)}});
+   // drifting dust motes in the sunlight
+   if(scene.userData.dust){scene.userData.dust.rotation.y+=dt*0.005; scene.userData.dust.position.y=Math.sin(state.time*0.3)*0.5}
+   // Ayodhya life: flowing Sarayu, waving flags, bobbing boats (cheap, runs even before start)
+   if(waterTex)waterTex.offset.x+=dt*0.03;
+   if(frame%2===0){FLAGS.forEach((f,i)=>{f.rotation.y=Math.sin(state.time*2.4+i)*0.28}); if(scene.userData.boats)scene.userData.boats.forEach((b,i)=>{b.position.y=0.05+Math.sin(state.time*1.4+i*2)*0.09; b.rotation.z=Math.sin(state.time*1.1+i)*0.04}); if(scene.userData.foams)scene.userData.foams.forEach((f,i)=>{f.position.x+=dt*1.6; if(f.position.x>52)f.position.x=-52; f.material.opacity=.4+Math.sin(state.time*3+i)*0.18})}
    // camera follow + shake
    shakeT=Math.max(0,shakeT-dt);
    let shx=shakeT>0?(Math.random()-.5)*shakeT*1.6:0, shy=shakeT>0?(Math.random()-.5)*shakeT*1.6:0;
@@ -548,7 +841,7 @@ function animate(){
    else camera.position.lerp(new THREE.Vector3(cx,cy,cz),0.14);
    camera.lookAt(p.x,p.y+2,p.z);
    if(frame%2===0)drawMinimap();
-   hudT-=dt; if(hudT<=0){hudT=0.15; updateHUD()}
+   hudT-=dt; if(hudT<=0){hudT=0.15; updateHUD(); updatePrompt()}
  }
  }catch(err){ /* keep the loop alive */ }
  renderer.render(scene,camera);
